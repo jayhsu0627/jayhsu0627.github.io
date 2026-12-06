@@ -126,6 +126,7 @@ published: true
   .story-post .unused-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
   @media (max-width: 560px) { .story-post { font-size: 17px; } .story-post h1 { font-size: 31px; } .story-post h2 { font-size: 22px; } .story-post .checks { font-size: 13px; } }
   .story-post figure.teaser video { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule); }
+  .story-post figure.arch svg { max-width: 640px; margin: 0 auto; }
 
   .story-post td, .story-post th, .story-post a, .story-post strong { font-family: inherit; font-size: inherit; }
   .story-post p { font-family: inherit; font-size: inherit; color: inherit; line-height: inherit; }
@@ -158,12 +159,89 @@ published: true
   <video controls muted playsinline preload="metadata" poster="/images/blog/loop/loop_demo_poster.jpg" width="1000" height="516">
     <source src="/images/blog/loop/loop_demo.mp4" type="video/mp4">
   </video>
-  <figcaption>The whole argument in 40 seconds: real top answers of Inkling 2 Mini on these prompts. (The Alice and Bob here are people in the prompt, not the students of <a href="/blog/sharing-a-variable-is-not-using-it/">part 1</a>.)</figcaption>
+  <figcaption>The whole argument in 40 seconds: real top answers of Inkling 2 Mini on these prompts.</figcaption>
 </figure>
 
 <h2><span class="num">1</span>The model</h2>
 
 <p>Inkling 2 Mini runs a block of its middle layers three times. Each pass restarts from the same early layers and hears from the pass before only through messages. If loops refined an answer step by step, you would expect pass 1 to find the bridge of a two-step question (“Alice's mentor is Bob; Bob lives in Paris”), and pass 2 or 3 to use it.</p>
+
+<figure class="arch">
+<svg viewBox="0 0 680 290" role="img" aria-label="Inkling 2 Mini: six prelude layers, twelve core layers run three times with the same weights, then six coda layers. Each pass restarts from the prelude output and receives messages from the pass before.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svg-ink2"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c55d0"/></marker></defs>
+<text x="132" y="45" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Prelude</text>
+<text x="132" y="60" text-anchor="end" font-size="11.5" class="svg-mute">layers 0–5</text>
+<circle cx="164" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="194" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="224" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="254" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="284" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="314" cy="46" r="9" fill="#b9b8b1"/>
+<text x="132" y="103" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 1</text>
+<text x="132" y="118" text-anchor="end" font-size="11.5" class="svg-mute">layers 6–17</text>
+<circle cx="164" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="194" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="224" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="254" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="284" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="314" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="360" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="390" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="420" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="450" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="480" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="510" cy="104" r="9" fill="#ddc9f2"/>
+<text x="132" y="151" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 2</text>
+<text x="132" y="166" text-anchor="end" font-size="11.5" class="svg-mute">same weights</text>
+<circle cx="164" cy="152" r="9" fill="#b394e6"/>
+<circle cx="194" cy="152" r="9" fill="#b394e6"/>
+<circle cx="224" cy="152" r="9" fill="#b394e6"/>
+<circle cx="254" cy="152" r="9" fill="#b394e6"/>
+<circle cx="284" cy="152" r="9" fill="#b394e6"/>
+<circle cx="314" cy="152" r="9" fill="#b394e6"/>
+<circle cx="360" cy="152" r="9" fill="#b394e6"/>
+<circle cx="390" cy="152" r="9" fill="#b394e6"/>
+<circle cx="420" cy="152" r="9" fill="#b394e6"/>
+<circle cx="450" cy="152" r="9" fill="#b394e6"/>
+<circle cx="480" cy="152" r="9" fill="#b394e6"/>
+<circle cx="510" cy="152" r="9" fill="#b394e6"/>
+<text x="132" y="199" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 3</text>
+<text x="132" y="214" text-anchor="end" font-size="11.5" class="svg-mute">same weights</text>
+<circle cx="164" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="194" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="224" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="254" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="284" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="314" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="360" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="390" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="420" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="450" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="480" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="510" cy="200" r="9" fill="#7c55d0"/>
+<text x="132" y="261" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Coda</text>
+<text x="132" y="276" text-anchor="end" font-size="11.5" class="svg-mute">layers 18–23</text>
+<circle cx="164" cy="262" r="9" fill="#55544f"/>
+<circle cx="194" cy="262" r="9" fill="#55544f"/>
+<circle cx="224" cy="262" r="9" fill="#55544f"/>
+<circle cx="254" cy="262" r="9" fill="#55544f"/>
+<circle cx="284" cy="262" r="9" fill="#55544f"/>
+<circle cx="314" cy="262" r="9" fill="#55544f"/>
+<path d="M314,57 C314,72 146,64 146,84" fill="none" stroke-width="1.6" style="stroke:var(--ink2)"/>
+<line x1="146" y1="84" x2="146" y2="200" stroke-width="1.6" style="stroke:var(--ink2)"/>
+<line x1="146" y1="104" x2="152" y2="104" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<line x1="146" y1="152" x2="152" y2="152" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<line x1="146" y1="200" x2="152" y2="200" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<text x="332" y="62" font-size="11.5" class="svg-ink2">every pass restarts from the prelude</text>
+<path d="M527,104 C549,112 549,144 529,152" fill="none" stroke="#7c55d0" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ahm)"/>
+<path d="M527,152 C549,160 549,192 529,200" fill="none" stroke="#7c55d0" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ahm)"/>
+<text x="557" y="148" font-size="12" fill="#7c55d0" font-weight="600">messages</text>
+<text x="557" y="163" font-size="11.5" fill="#7c55d0">the only link</text><text x="557" y="177" font-size="11.5" fill="#7c55d0">between passes</text>
+<line x1="164" y1="212" x2="164" y2="249" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+</svg>
+<figcaption><b>Inside Inkling 2 Mini.</b> Each dot is one layer applied to a token, in order. The model has 24 layers of weights and applies 48: the twelve core layers run three times with the same weights. Passes 2 and 3 start again from the prelude’s output, and learn about the pass before only through its messages. Drawn after the challenge’s own diagram <span class="cite">[<a href="#ref-1">1</a>]</span>.</figcaption>
+</figure>
 
 <p>We test that with swaps<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> A swap replaces a site's state with the same site's state from another question, and asks whether the answer changes the way the other question predicts.</span>: put another question's states into one place, and see whether the answer follows. We use three kinds of question: in-context hops (the facts are in the prompt), hops from memory (landmark → country → attribute), and arithmetic like (a + b) × c.</p>
 
