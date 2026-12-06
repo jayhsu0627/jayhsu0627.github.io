@@ -85,6 +85,18 @@ published: true
   .story-post figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
   .story-post .checks td:first-child { min-width: 190px; }
   .story-post .verdict-used { color: var(--good); } .story-post .verdict-unread { color: var(--warm); }
+  .story-post sup.cite { font: 600 11px/1 var(--sans); margin-left: 2px; }
+  .story-post sup.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .checks tr.main-finding td { border-top: 2px dashed var(--warm); border-bottom: 2px dashed var(--warm); background: #fffaf6; }
+  .story-post .checks tr.main-finding td:first-child { border-left: 2px dashed var(--warm); border-radius: 10px 0 0 10px; }
+  .story-post .checks tr.main-finding td:last-child { border-right: 2px dashed var(--warm); border-radius: 0 10px 10px 0; }
+  .story-post .mf-tag { display: block; width: max-content; font: 600 11px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--warm); margin-bottom: 3px; }
+  .story-post ol.cite-notes { font: 12.5px/1.5 var(--sans); color: var(--ink2); margin: 10px 0 0; padding-left: 20px; }
+  .story-post ol.cite-notes li { margin-bottom: 3px; }
+  .story-post ol.cite-notes a { color: var(--blue); }
+  @media (min-width: 1480px) {
+    .story-post figure.wide ol.cite-notes { position: absolute; top: 0; left: calc(100% + 28px); width: 210px; margin: 0; padding-left: 18px; border-left: 1px solid var(--rule); }
+  }
   .story-post .scroll { overflow-x: auto; }
   .story-post .share { display: flex; gap: 10px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); }
   .story-post .share a.icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink2); border: 1px solid var(--rule); }
@@ -228,10 +240,10 @@ published: true
 <table class="checks" aria-label="Four checks at three kinds of site">
 <thead><tr>
   <th>Where</th>
-  <th>Transplant of the note works?</th>
-  <th>Model's own state matters?</th>
-  <th>Photocopy of the whole page works?</th>
-  <th>Learned, not a copied word?</th>
+  <th>Transplant of the note works?<sup class="cite"><a href="#cn1" aria-label="note 1">1</a></sup></th>
+  <th>Model's own state matters?<sup class="cite"><a href="#cn2" aria-label="note 2">2</a></sup></th>
+  <th>Photocopy of the whole page works?<sup class="cite"><a href="#cn3" aria-label="note 3">3</a></sup></th>
+  <th>Learned, not a copied word?<sup class="cite"><a href="#cn4" aria-label="note 4">4</a></sup></th>
   <th>Reading</th>
 </tr></thead>
 <tbody>
@@ -251,17 +263,23 @@ published: true
   <td><span class="v no">✗ No <small>Charlie’s note works</small></span></td>
   <td class="verdict-unread">A copied word, not read</td>
 </tr>
-<tr>
+<tr class="main-finding">
   <td class="site">Indirect object, last word, mid-depth<small>3 spots, 7–9B families</small></td>
   <td><span class="v yes">✓ Yes <small>T 0.96</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v yes">✓ Yes</span></td>
-  <td class="verdict-unread">Learned and shared, not read</td>
+  <td class="verdict-unread"><span class="mf-tag">our main finding</span>Learned and shared, not read</td>
 </tr>
 </tbody>
 </table>
 </div>
+<ol class="cite-notes" aria-label="Where each check comes from">
+  <li id="cn1">Distributed alignment search (<a href="https://arxiv.org/abs/2303.02536">Geiger et al., 2024</a>), with a label-free alignment as in <a href="https://arxiv.org/abs/2501.06164">Model Alignment Search</a> (Grant, 2025).</li>
+  <li id="cn2">The on-route / off-route test of <a href="https://arxiv.org/abs/2611.05033">Tanyel &amp; Ayvaz (2026)</a>.</li>
+  <li id="cn3"><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau &amp; Ré, 2026).</li>
+  <li id="cn4"><b>New in this work:</b> the same transfer from a source with random weights.</li>
+</ol>
 <figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
 </figure>
 
