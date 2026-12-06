@@ -5,7 +5,7 @@ permalink: /blog/
 ---
 
 <h2>Blog Posts</h2>
-<p>My latest thoughts, tutorials, and project updates.</p>
+<p>My latest thoughts, tutorials, and project updates. <a href="/feed.xml">Subscribe via RSS</a>.</p>
 <br>
 
 <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;">
