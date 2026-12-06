@@ -14,7 +14,7 @@ excerpt: "I got tired of constantly renewing my Claude usage limits. So, for the
 published: true
 ---
 
-![Banner Overview](/images/Gemini_Generated_Image_fbbgrifbbgrifbbg.png)
+![Banner Overview](/images/claude-locally-banner.jpg)
 
 I got tired of constantly renewing my Claude usage limits. I need to save my allowance money.
 
