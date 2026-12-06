@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sharing a variable is not using it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fdfcf9; --card: #ffffff; --ink: #1d1d1b; --ink2: #55544f; --mute: #8b8a84; --grid: #e6e5df; --rule: #d9d7cf;
+    --blue: #2563a8; --blue-soft: #e8eff8; --warm: #c2571a; --warm-soft: #fbeee6;
+    --good: #1a7f4b; --good-soft: #e5f3eb; --bad: #b42318; --bad-soft: #fbe9e7;
+    --serif: 'Source Serif 4', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #161614; --card: #1e1e1c; --ink: #ecebe6; --ink2: #b9b8b1; --mute: #8f8e88; --grid: #33322f; --rule: #3d3c38;
+      --blue: #7aa7e0; --blue-soft: #1d2a3a; --warm: #e58a52; --warm-soft: #3a261b;
+      --good: #5cc28a; --good-soft: #1b3326; --bad: #f07f73; --bad-soft: #3c1f1c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body { margin: 0; color: var(--ink); font: 18px/1.65 var(--serif); }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; }
+  header.hero { text-align: center; margin-bottom: 40px; }
+  .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+  h1 { font: 700 40px/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -0.01em; }
+  .dek { font: 400 19px/1.55 var(--sans); color: var(--ink2); max-width: 600px; margin: 0 auto; }
+  .status { font: 13px/1.5 var(--sans); color: var(--mute); margin-top: 18px; }
+  h2 { font: 700 26px/1.25 var(--sans); margin: 56px 0 12px; }
+  h2 .num { color: var(--mute); font-weight: 500; margin-right: 8px; }
+  h3 { font: 600 18px/1.35 var(--sans); margin: 28px 0 6px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--blue); }
+  em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
+  .ana { color: var(--blue); } .ben { color: var(--warm); }
+  .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
+  .story p:last-child { margin-bottom: 0; }
+  .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
+  .aside b { color: var(--ink); }
+  table.map { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 8px 0 4px; }
+  table.map th, table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  table.map th { font-weight: 600; color: var(--ink2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--rule); }
+  table.map td:first-child { white-space: nowrap; font-weight: 600; }
+  .eq { font: 20px/1.4 var(--sans); text-align: center; margin: 22px 0; color: var(--ink); }
+  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 16px; }
+  .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
+  .frac span:last-child { padding: 2px 6px 0; }
+  figure { margin: 28px 0 32px; }
+  figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
+  figcaption b { color: var(--ink); }
+  .svg-ink { fill: var(--ink); } .svg-ink2 { fill: var(--ink2); } .svg-mute { fill: var(--mute); }
+  .svg-grid { stroke: var(--grid); } .svg-rule { stroke: var(--rule); }
+  .svg-blue { fill: var(--blue); } .svg-blue-s { stroke: var(--blue); } .svg-bluesoft { fill: var(--blue-soft); }
+  .svg-warm { fill: var(--warm); } .svg-warm-s { stroke: var(--warm); } .svg-warmsoft { fill: var(--warm-soft); }
+  .svg-card { fill: var(--card); } .svg-paper { stroke: var(--paper); }
+  .hit { fill: transparent; cursor: default; }
+  .tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--ink); color: var(--paper);
+         font: 13px/1.45 var(--sans); padding: 6px 9px; border-radius: 5px; max-width: 300px; }
+  details { font: 14px/1.5 var(--sans); color: var(--ink2); margin-top: 8px; }
+  details summary { cursor: pointer; }
+  details table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  details td, details th { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; font-variant-numeric: tabular-nums; }
+  .checks { width: 100%; border-collapse: separate; border-spacing: 0; font: 14.5px/1.4 var(--sans); }
+  .checks th { font-weight: 600; font-size: 12.5px; color: var(--ink2); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
+  .checks th:first-child { text-align: left; }
+  .checks td { padding: 10px 6px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
+  .checks td:first-child { text-align: left; }
+  .checks td:last-child { text-align: left; font-weight: 600; }
+  .site { font-weight: 600; } .site small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
+  .v { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .v small { font-weight: 400; opacity: .85; }
+  .v.yes { background: var(--good-soft); color: var(--good); }
+  .v.no { background: var(--bad-soft); color: var(--bad); }
+  .v.warn { background: var(--warm-soft); color: var(--warm); }
+  .v.neutral { background: var(--grid); color: var(--ink2); }
+  figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .checks td:first-child { min-width: 190px; }
+  .verdict-used { color: var(--good); } .verdict-unread { color: var(--warm); }
+  .scroll { overflow-x: auto; }
+  ul.tight { margin: 0 0 16px; padding-left: 22px; } ul.tight li { margin-bottom: 6px; }
+  footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
+  @media (max-width: 560px) { body { font-size: 17px; } h1 { font-size: 31px; } h2 { font-size: 22px; } .checks { font-size: 13px; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="kicker">Interpretability · work in progress</div>
+  <h1>Sharing a variable is not using it</h1>
+  <p class="dek">Separately trained language models carry the same internal variable, and you can move it from one model into another. But the move also works at places where the receiving model never looks. Here is how to tell the difference.</p>
+  <p class="status">Draft write-up, December 2026. Every test was written down before it was run. Not yet peer reviewed.</p>
+</header>
+
+<h2>Two students and a margin</h2>
+
+<div class="story">
+<p>Imagine two students, <em class="name ana">Ana</em> and <em class="name ben">Ben</em>, who learned to read stories from different teachers. You give them both the same kind of puzzle: <i>“When Carla and Dan went to the store, Dan gave a drink to …”</i> The answer is whoever was <i>not</i> mentioned twice: Carla.</p>
+<p>You want to know whether they solve it the same way. So you try a transplant. While <em class="name ana">Ana</em> works, you read one note off her scratch paper, the note where she keeps track of which name came up twice. You translate it into <em class="name ben">Ben</em>’s shorthand and write it on the matching spot of <em class="name ben">Ben</em>’s scratch paper while he works on a version of the puzzle with the names the other way round. <em class="name ben">Ben</em>’s answer flips to match <em class="name ana">Ana</em>’s note.</p>
+<p>The tempting conclusion: <em class="name ben">Ben</em> keeps the same note, in the same place, and uses it the same way.</p>
+<p>Now the twist. <em class="name ben">Ben</em>’s page has a margin he never looks at while he works. Write the note there instead, in heavy marker, and his answer <i>still</i> flips: the ink bleeds into the next line he writes. The transplant “worked”, yet <em class="name ben">Ben</em> never reads that margin.</p>
+</div>
+
+<p>How would you catch this? Not with more transplants: they work in the margin too. You have to ask <em class="name ben">Ben</em>’s own page. Take his scratch paper from the other version of the puzzle and swap in just that spot. If his answer doesn’t move, that spot was never part of how he works.</p>
+
+<p>One more trick. Try the transplant from a toddler who copies the puzzle’s words but can’t read a story. If the toddler’s “note” works as well as <em class="name ana">Ana</em>’s, what you moved was just the words on the page, not anything <em class="name ana">Ana</em> worked out.</p>
+
+<p>This essay is that story, with real language models in place of the students.</p>
+
+<table class="map" aria-label="How the story maps onto the experiments">
+<thead><tr><th>In the story</th><th>In the experiments</th></tr></thead>
+<tbody>
+<tr><td><span class="ana">Ana</span>, <span class="ben">Ben</span></td><td>Two language models, from 160M to 9B parameters: random seeds of one model, different sizes, different families</td></tr>
+<tr><td>A spot on the page</td><td>One layer at one word: the model's internal state there</td></tr>
+<tr><td>The note</td><td>A 16-dimensional subspace found by distributed alignment search (DAS)</td></tr>
+<tr><td>Translating shorthand</td><td>A rotation and one scale factor, fitted on matched prompts with no labels</td></tr>
+<tr><td>The margin</td><td>An <i>off-route</i> location: writing there changes the answer, the model's own state there does not</td></tr>
+<tr><td>Ben's own page</td><td>Swapping in the receiving model's own state from the other prompt</td></tr>
+<tr><td>Photocopying Ana's whole page</td><td>Whole-state transfer: map the entire state, not just the subspace</td></tr>
+<tr><td>The toddler</td><td>The same architecture with random weights</td></tr>
+</tbody>
+</table>
+
+<h2><span class="num">1</span>The transplant test</h2>
+
+<p>In each model we find the subspace that carries the puzzle's variable: which of the two names was repeated. We fit a rotation that lines up model <span class="ana">A</span>'s subspace with model <span class="ben">B</span>'s, using only matched prompts and no answers. Then we read the value from <span class="ana">A</span>, translate it, write it into <span class="ben">B</span>, and see whether <span class="ben">B</span>'s answer follows.</p>
+
+<figure>
+<svg viewBox="0 0 680 230" role="img" aria-label="Diagram of the transfer test: a value read from model A is rotated and scaled, then written into model B, whose answer flips.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svg-ink2"/></marker>
+  </defs>
+  <rect x="10" y="40" width="200" height="150" rx="10" class="svg-bluesoft"/>
+  <text x="110" y="66" text-anchor="middle" font-size="15" font-weight="700" class="svg-blue">Model A</text>
+  <text x="110" y="86" text-anchor="middle" font-size="12.5" class="svg-ink2">reads the source prompt</text>
+  <text x="110" y="112" text-anchor="middle" font-size="12" class="svg-mute">“… Carla gave a drink to”</text>
+  <rect x="62" y="128" width="96" height="40" rx="6" class="svg-card" stroke-width="1.5" style="stroke:var(--blue)"/>
+  <text x="110" y="153" text-anchor="middle" font-size="13" font-weight="600" class="svg-blue">its note</text>
+
+  <rect x="470" y="40" width="200" height="150" rx="10" class="svg-warmsoft"/>
+  <text x="570" y="66" text-anchor="middle" font-size="15" font-weight="700" class="svg-warm">Model B</text>
+  <text x="570" y="86" text-anchor="middle" font-size="12.5" class="svg-ink2">reads the base prompt</text>
+  <text x="570" y="112" text-anchor="middle" font-size="12" class="svg-mute">“… Dan gave a drink to”</text>
+  <rect x="522" y="128" width="96" height="40" rx="6" class="svg-card" stroke-width="1.5" style="stroke:var(--warm)"/>
+  <text x="570" y="153" text-anchor="middle" font-size="13" font-weight="600" class="svg-warm">note slot</text>
+
+  <line x1="160" y1="148" x2="268" y2="148" stroke-width="2" class="svg-rule" style="stroke:var(--ink2)" marker-end="url(#ar)"/>
+  <rect x="272" y="118" width="136" height="60" rx="8" class="svg-card" stroke-width="1.5" style="stroke:var(--ink2)"/>
+  <text x="340" y="143" text-anchor="middle" font-size="13" font-weight="600" class="svg-ink">rotate + scale</text>
+  <text x="340" y="161" text-anchor="middle" font-size="11.5" class="svg-mute">fitted without labels</text>
+  <line x1="408" y1="148" x2="518" y2="148" stroke-width="2" style="stroke:var(--ink2)" marker-end="url(#ar)"/>
+  <text x="340" y="28" text-anchor="middle" font-size="13" class="svg-ink2">Does B now answer “Dan”, as A's note says?</text>
+  <text x="570" y="212" text-anchor="middle" font-size="12.5" class="svg-ink2">answer flips → transfer works</text>
+</svg>
+<figcaption><b>The transplant.</b> The value is read from model A on one prompt and written into model B's matching subspace while B reads a prompt with the opposite answer.</figcaption>
+</figure>
+
+<p>We score each transplant against what model B's own note can do:</p>
+<div class="eq">transfer ratio <i>T</i> =
+  <span class="frac"><span>how often A's note flips B's answer</span><span>how often B's own note does</span></span></div>
+<p><i>T</i> = 1 means A's translated note works exactly as well as B's own. Fifty random rotations give the baseline a transplant has to beat.</p>
+
+<h2><span class="num">2</span>The note moves between very different models</h2>
+
+<p>We ran the transplant on a ladder of model pairs that share less and less: the same model trained with different random seeds, then different sizes, then different architectures and training data, up to four 7–9B model families (OLMo-3, Llama-3.1, Qwen2.5 and Gemma-2). On every rung the translated note works about as well as the receiving model's own.</p>
+
+<figure id="ladder">
+<svg viewBox="0 0 680 400" role="img" aria-label="Transfer ratio for eight rungs of the ladder, all between 0.94 and 1.02, with 95 percent intervals between 0.80 and 1.16."></svg>
+<figcaption><b>Every rung transfers.</b> Dot: median transfer ratio <i>T</i> over directed model pairs. Bar: 95% bootstrap interval over pairs. The dashed line is “as good as the receiving model's own note”. Hover a row for details.</figcaption>
+<details><summary>Show the numbers as a table</summary>
+<table id="ladder-table"><thead><tr><th>Model pairs</th><th>Pairs</th><th>Median <i>T</i></th><th>95% interval</th></tr></thead><tbody></tbody></table>
+</details>
+</figure>
+
+<p>What moves is small and abstract. It isn't the names: it's a <b>pointer</b>, one or two directions saying “the repeated name is the first one” or “the second one”. Transplant a note from a prompt with completely different names and it still flips the answer.</p>
+<p>Two controls show the note is learned, not just copied from the page. The toddler test fails: a model with random weights transfers nothing at this spot. And the note also moves at the last word of the prompt, where both prompts read “gave a drink to” and there are no different words to copy.</p>
+
+<div class="aside"><b>Ana and Ben are not identical, though.</b> The parts of each model that build the note (its attention heads) overlap only partly between two training runs, and the layer where the note is clearest varies. They share the note, not every step of how they write it.</div>
+
+<h2><span class="num">3</span>The transplant also works in the margin</h2>
+
+<p>Now the margin. A learned subspace intervention can change a model's answer from a location the model itself never reads. This is a known warning for one model at a time. We asked whether it carries over to transplants <i>between</i> models.</p>
+
+<p>On 26 grammar puzzles (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model. <b>The transplant worked at all 17</b>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
+
+<p>Then the toddler test: a random-weight model transfers at these margin spots too (all 14 we tried, in the 160M model). What moves there is simply which word is on the page, written into a spot the model doesn't consult. That made the margin look like a small-model curiosity. So we looked somewhere harder.</p>
+
+<h2><span class="num">4</span>The surprise: a learned note, in a margin, in large models</h2>
+
+<p>At the last word of the prompt, both prompts are identical, so no transplant there can be copying words. In three of the 7–9B families, Llama-3.1, Qwen2.5 and Gemma-2, we found a layer in the middle of the network where the last word behaves exactly like <span class="ben">Ben</span>'s margin:</p>
+<ul class="tight">
+  <li>Writing the note there flips the answer in 87–99% of prompts.</li>
+  <li>Swapping in the model's own state there flips at most 0.6%: the model does not read it.</li>
+  <li>The note transfers between the three families as well as each model's own (<i>T</i> = 0.96, in 6 of 6 directed pairs).</li>
+  <li>The toddler fails: a random-weight model does worse than random rotations.</li>
+</ul>
+<p>So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point. Each of these spots sits a layer or two before the model starts reading the last word for the answer.</p>
+
+<div class="story"><p>In the story: <em class="name ana">Ana</em> and <em class="name ben">Ben</em> both jot the same shorthand note in the same margin, a note neither of them reads. Copy <em class="name ana">Ana</em>'s into <em class="name ben">Ben</em>'s margin in heavy marker and his answer flips. The transplant is perfect, and it still tells you nothing about how <em class="name ben">Ben</em> solves the puzzle.</p></div>
+
+<h2><span class="num">5</span>Three questions that tell the cases apart</h2>
+
+<p>A passing transplant can't distinguish these cases. Three extra questions can. Each takes one more run of the same models.</p>
+
+<figure class="wide">
+<div class="scroll">
+<table class="checks" aria-label="Four checks at three kinds of site">
+<thead><tr>
+  <th>Where</th>
+  <th>Transplant of the note works?</th>
+  <th>Model's own state matters?</th>
+  <th>Photocopy of the whole page works?</th>
+  <th>Toddler's note works too?</th>
+  <th>Reading</th>
+</tr></thead>
+<tbody>
+<tr>
+  <td class="site">Indirect object, name token<small>160M to 9B</small></td>
+  <td><span class="v yes">✓ Yes <small>T 0.94–1.02</small></span></td>
+  <td><span class="v yes">✓ Yes</span></td>
+  <td><span class="v yes">✓ Yes <small>0.88–0.98</small></span></td>
+  <td><span class="v neutral">✗ No <small>tested at 160M</small></span></td>
+  <td class="verdict-used">Shared and used</td>
+</tr>
+<tr>
+  <td class="site">Grammar puzzles, margin spots<small>17 spots, 160M and 1B</small></td>
+  <td><span class="v yes">✓ Yes <small>T 0.92–1.00</small></span></td>
+  <td><span class="v no">✗ No</span></td>
+  <td><span class="v no">✗ No</span></td>
+  <td><span class="v warn">⚠ Yes <small>14 of 14 tried</small></span></td>
+  <td class="verdict-unread">A copied word, not read</td>
+</tr>
+<tr>
+  <td class="site">Indirect object, last word, mid-depth<small>3 spots, 7–9B families</small></td>
+  <td><span class="v yes">✓ Yes <small>T 0.96</small></span></td>
+  <td><span class="v no">✗ No</span></td>
+  <td><span class="v no">✗ No</span></td>
+  <td><span class="v neutral">✗ No</span></td>
+  <td class="verdict-unread">Learned and shared, not read</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Toddler” is the same architecture with random weights; a “yes” there means what moved is a copied word. Numbers are medians over model pairs.</figcaption>
+</figure>
+
+<p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</p>
+
+<h2><span class="num">6</span>Why this matters</h2>
+
+<p>Moving a direction or subspace from one model into another, and watching it work, is becoming a common way to argue that two models share a mechanism. Our results say what such a test does show: the two models share a place where the variable can be written with the same effect. It does not show that the receiving model computes with it.</p>
+<ul class="tight">
+  <li><b>For claims of universality:</b> report the transplant together with the receiving model's own state, the whole-state photocopy, and the random-weight control.</li>
+  <li><b>For what is universal:</b> separately trained models, even different families, converge on the same small, abstract variables. Sharing a random seed, a data order or a training corpus adds nothing beyond that. How they compute those variables differs more.</li>
+  <li><b>For reading internals:</b> a representation can be present, aligned across models, and unused at the same time. Being there is not being read.</li>
+</ul>
+
+<h3>What we haven't shown</h3>
+<ul class="tight">
+  <li>The large-model margin rests on one spot in each of three models. At 1B only one of three models had a candidate.</li>
+  <li>All the variables here are short-range: one sentence, one answer.</li>
+  <li>Above 1B there are no independently seeded training runs, so the large models are compared across families that share much of their training data.</li>
+</ul>
+
+<footer>
+  This is the short, story-first version. The <a href="proto1_medium.html">summary</a> has the preregistered scorecard and the <a href="proto1_long.html">full lab record</a> has every test, including the ones that failed.
+</footer>
+
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  const rows = [
+    ["Seeds of one model", "Pythia-160M, 7 seeds", 42, 0.94, 0.88, 0.97],
+    ["Initialization vs data order", "PolyPythias runs", 72, 0.98, 0.96, 1.00],
+    ["Different sizes", "Pythia 160M ↔ 410M", 98, 0.97, 0.92, 1.00],
+    ["Different families and corpora", "Pythia ↔ OLMo-style 150M", 168, 0.96, 0.95, 0.98],
+    ["Seeds at 1B", "OLMo-style 1B, 3 seeds", 6, 0.99, 0.92, 1.01],
+    ["1B ↔ 150M", "across size and corpus", 18, 0.97, 0.80, 1.07],
+    ["Four 7–9B families", "OLMo-3, Llama-3.1, Qwen2.5, Gemma-2", 12, 0.96, 0.91, 1.00],
+    ["Shared pretraining, 7B", "OLMo-3 midtraining runs", 6, 1.02, 0.87, 1.16],
+  ];
+  const svg = document.querySelector("#ladder svg");
+  const ns = "http://www.w3.org/2000/svg";
+  const tip = document.getElementById("tip");
+  const tbody = document.querySelector("#ladder-table tbody");
+  rows.forEach(([lab, sub, n, t, lo, hi]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${lab} <span style="color:var(--mute)">(${sub})</span></td><td>${n}</td><td>${t.toFixed(2)}</td><td>${lo.toFixed(2)}–${hi.toFixed(2)}</td>`;
+    tbody.appendChild(tr);
+  });
+  function draw() {
+    const narrow = svg.parentElement.clientWidth < 560;
+    const W = narrow ? 380 : 680, top = narrow ? 40 : 44, rowH = narrow ? 50 : 40, labelW = narrow ? 16 : 250, right = narrow ? 46 : 64;
+    const x0 = labelW, x1 = W - right, xmin = 0.7, xmax = 1.2, X = v => x0 + (v - xmin) / (xmax - xmin) * (x1 - x0);
+    const H = top + rowH * rows.length + 46, yb = top + rowH * rows.length;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const el = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.appendChild(e); return e; };
+    for (const t of [0.7, 0.8, 0.9, 1.0, 1.1, 1.2]) {
+      el("line", {x1: X(t), x2: X(t), y1: top - 6, y2: yb, class: "svg-grid", "stroke-width": 1});
+      el("text", {x: X(t), y: yb + 18, "text-anchor": "middle", "font-size": 11.5, class: "svg-mute", "font-family": "DM Mono, monospace"}, t.toFixed(1));
+    }
+    el("line", {x1: X(1), x2: X(1), y1: top - 14, y2: yb, "stroke-width": 1.2, "stroke-dasharray": "4 3", style: "stroke:var(--ink2)"});
+    el("text", {x: X(1), y: top - 20, "text-anchor": "middle", "font-size": 11.5, class: "svg-ink2"}, "as good as B's own");
+    el("text", {x: (x0 + x1) / 2, y: yb + 40, "text-anchor": "middle", "font-size": 12.5, class: "svg-ink2"}, "transfer ratio T");
+    rows.forEach(([lab, sub, n, t, lo, hi], i) => {
+      const ry = top + rowH * i;
+      let cy;
+      if (narrow) {
+        cy = ry + 34;
+        el("text", {x: x0, y: ry + 15, "font-size": 12.5, "font-weight": 600, class: "svg-ink"}, lab);
+      } else {
+        cy = ry + rowH / 2;
+        el("text", {x: x0 - 14, y: cy - 2, "text-anchor": "end", "font-size": 13.5, "font-weight": 600, class: "svg-ink"}, lab);
+        el("text", {x: x0 - 14, y: cy + 13, "text-anchor": "end", "font-size": 11.5, class: "svg-mute"}, sub);
+      }
+      el("line", {x1: X(lo), x2: X(hi), y1: cy, y2: cy, "stroke-width": 2, "stroke-linecap": "round", style: "stroke:var(--blue)"});
+      el("circle", {cx: X(t), cy: cy, r: 5.5, class: "svg-blue", "stroke-width": 2, style: "stroke:var(--paper)"});
+      el("text", {x: x1 + 10, y: cy + 4.5, "font-size": 13, "font-weight": 600, class: "svg-ink", "font-family": "DM Mono, monospace"}, t.toFixed(2));
+      const hit = el("rect", {x: 0, y: ry, width: W, height: rowH, class: "hit", tabindex: 0,
+        "aria-label": `${lab}: median T ${t.toFixed(2)}, interval ${lo.toFixed(2)} to ${hi.toFixed(2)}, ${n} directed pairs`});
+      const msg = `<b>${lab}</b><br>${sub}<br>median T ${t.toFixed(2)} (95% interval ${lo.toFixed(2)}–${hi.toFixed(2)})<br>${n} directed model pairs`;
+      const show = e => { tip.innerHTML = msg; tip.style.display = "block"; const r = hit.getBoundingClientRect();
+        const x = e.clientX != null ? e.clientX : r.left + r.width / 2, y = e.clientY != null ? e.clientY : r.top;
+        tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + "px"; tip.style.top = (y + 16) + "px"; };
+      hit.addEventListener("mousemove", show); hit.addEventListener("focus", show);
+      hit.addEventListener("mouseleave", () => tip.style.display = "none"); hit.addEventListener("blur", () => tip.style.display = "none");
+    });
+  }
+  draw();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+})();
+</script>
+</body>
+</html>
