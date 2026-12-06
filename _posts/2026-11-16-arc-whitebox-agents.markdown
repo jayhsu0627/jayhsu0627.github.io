@@ -8,6 +8,8 @@ author: "jayhsu"
 authors: "<strong>jayhsu</strong>"
 venue: "Personal Blog"
 highlight: true
+hidden: true
+sitemap: false
 published: true
 ---
 

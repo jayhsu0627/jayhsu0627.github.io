@@ -226,7 +226,7 @@
               {% assign all_blogs = "" | split: "" %}
               {% for p in site.posts %}
               {% if p.categories contains 'blog' or p.categories == 'blog' %}
-              {% assign all_blogs = all_blogs | push: p %}
+              {% unless p.hidden %}{% assign all_blogs = all_blogs | push: p %}{% endunless %}
               {% endif %}
               {% endfor %}
 

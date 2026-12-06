@@ -14,7 +14,7 @@ permalink: /feed.xml
     {% assign n = 0 %}
     {% for post in site.posts %}
     {% if post.categories contains 'blog' or post.categories == 'blog' %}
-    {% if n < 20 %}
+    {% if n < 20 and post.hidden != true %}
     <item>
       <title>{{ post.title | xml_escape }}</title>
       <link>{{ site.url }}{{ post.url }}</link>

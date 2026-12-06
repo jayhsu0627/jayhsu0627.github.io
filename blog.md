@@ -12,6 +12,7 @@ permalink: /blog/
   {% assign sorted_posts = site.posts | sort: 'date' | reverse %}
   {% for post in sorted_posts %}
   {% if post.categories contains 'blog' or post.categories == 'blog' %}
+  {% unless post.hidden %}
   <tr>
     <td style="padding:2.5%;width:100%;vertical-align:middle">
       <a href="{{ post.url }}"><h3>{{post.title}}</h3></a>
@@ -25,6 +26,7 @@ permalink: /blog/
       {{ post.excerpt }}
     </td>
   </tr>
+  {% endunless %}
   {% endif %}
   {% endfor %}
 </table>
