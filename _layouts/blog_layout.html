@@ -17,6 +17,7 @@
   <title>{{ site.name }} - Blog</title>
   <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
   <meta name="author" content="{{ site.name }}" />
+  {% if page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" type="text/css" href="{{ site.baseurl }}/style.css" />
   <link rel="alternate" type="application/rss+xml" title="{{ site.name }} - Blog" href="{{ site.url }}/feed.xml">

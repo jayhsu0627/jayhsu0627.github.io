@@ -1,0 +1,284 @@
+---
+layout: blog_layout
+title: "Earlier loops send a pointer, the last loop reads the values"
+date: 2026-12-06 06:00:00 +00:00
+permalink: /blog/earlier-loops-send-a-pointer/
+categories: blog
+author: "Shengjie Xu"
+excerpt: "A looped language model runs the same layers three times. Swapping states between questions shows that earlier loops send a pointer and the last loop reads the values, and that a top-scoring lens recomputes rather than reads."
+og_image: /images/blog/loop/loop_demo_poster.jpg
+hidden: true
+sitemap: false
+noindex: true
+published: true
+---
+{% raw %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff; --card: #ffffff; --ink: #1d1d1b; --ink2: #55544f; --mute: #8b8a84; --grid: #e6e5df; --rule: #d9d7cf;
+    --blue: #2563a8; --blue-soft: #e8eff8; --warm: #c2571a; --warm-soft: #fbeee6;
+    --good: #1a7f4b; --good-soft: #e5f3eb; --bad: #b42318; --bad-soft: #fbe9e7;
+    --serif: 'Source Serif 4', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  }
+  .story-post * { box-sizing: border-box; }
+  .story-post { background: var(--paper); }
+  .story-post { margin: 0; color: var(--ink); font: 18px/1.65 var(--serif); }
+  .story-post main { max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; }
+  .story-post header.hero { text-align: center; margin-bottom: 40px; }
+  .story-post .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+  .story-post h1 { font: 700 40px/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -0.01em; }
+  .story-post .dek { font: 400 19px/1.55 var(--sans); color: var(--ink2); max-width: 600px; margin: 0 auto; }
+  .story-post .byline { font: 600 15px/1.4 var(--sans); color: var(--ink); margin: 18px 0 0; }
+  .story-post .status.status2 { margin-top: 2px; }
+  .story-post .status { font: 13px/1.5 var(--sans); color: var(--mute); margin-top: 18px; }
+  .story-post h2 { font: 700 26px/1.25 var(--sans); margin: 56px 0 12px; }
+  .story-post h2 .num { color: var(--mute); font-weight: 500; margin-right: 8px; }
+  .story-post h3 { font: 600 18px/1.35 var(--sans); margin: 28px 0 6px; }
+  .story-post p { margin: 0 0 16px; }
+  .story-post a { color: var(--blue); }
+  .story-post em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
+  .story-post .ana { color: var(--blue); } .story-post .ben { color: var(--warm); }
+  .story-post .charlie { color: #6b46c1; }
+  .story-post .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
+  .story-post .story p:last-child { margin-bottom: 0; }
+  .story-post .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
+  .story-post .aside b { color: var(--ink); }
+  .story-post table.map { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 8px 0 4px; }
+  .story-post table.map th, .story-post table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .story-post table.map th { font-weight: 600; color: var(--ink2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--rule); }
+  .story-post table.map td:first-child { white-space: nowrap; font-weight: 600; }
+  .story-post .eq { font: 20px/1.4 var(--sans); text-align: center; margin: 22px 0; color: var(--ink); }
+  .story-post .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 16px; }
+  .story-post .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
+  .story-post .frac span:last-child { padding: 2px 6px 0; }
+  .story-post figure { margin: 28px 0 32px; }
+  .story-post figure.teaser { margin: 28px 0 32px; text-align: center; }
+  .story-post figure.teaser img { width: 70%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+  @media (max-width: 560px) { .story-post figure.teaser img { width: 100%; } }
+  .story-post figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .story-post figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
+  .story-post figcaption b { color: var(--ink); }
+  .story-post .svg-ink { fill: var(--ink); } .story-post .svg-ink2 { fill: var(--ink2); } .story-post .svg-mute { fill: var(--mute); }
+  .story-post .svg-grid { stroke: var(--grid); } .story-post .svg-rule { stroke: var(--rule); }
+  .story-post .svg-blue { fill: var(--blue); } .story-post .svg-blue-s { stroke: var(--blue); } .story-post .svg-bluesoft { fill: var(--blue-soft); }
+  .story-post .svg-warm { fill: var(--warm); } .story-post .svg-warm-s { stroke: var(--warm); } .story-post .svg-warmsoft { fill: var(--warm-soft); }
+  .story-post .svg-card { fill: var(--card); } .story-post .svg-paper { stroke: var(--paper); }
+  .story-post .hit { fill: transparent; cursor: default; }
+  .story-post .tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--ink); color: var(--paper);
+         font: 13px/1.45 var(--sans); padding: 6px 9px; border-radius: 5px; max-width: 300px; }
+  .story-post details { font: 14px/1.5 var(--sans); color: var(--ink2); margin-top: 8px; }
+  .story-post details summary { cursor: pointer; }
+  .story-post details table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  .story-post details td, .story-post details th { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; font-variant-numeric: tabular-nums; }
+  .story-post .checks { width: 100%; border-collapse: separate; border-spacing: 0; font: 14.5px/1.4 var(--sans); }
+  .story-post .checks th { font-weight: 600; font-size: 12.5px; color: var(--ink2); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
+  .story-post .checks th:first-child { text-align: left; }
+  .story-post .checks td { padding: 10px 6px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
+  .story-post .checks td:first-child { text-align: left; }
+  .story-post .checks td:last-child { text-align: left; font-weight: 600; }
+  .story-post .site { font-weight: 600; } .story-post .site small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
+  .story-post .v { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .story-post .v small { font-weight: 400; opacity: .85; }
+  .story-post .v.yes { background: var(--good-soft); color: var(--good); }
+  .story-post .v.no { background: var(--bad-soft); color: var(--bad); }
+  .story-post .v.warn { background: var(--warm-soft); color: var(--warm); }
+  .story-post .v.neutral { background: var(--grid); color: var(--ink2); }
+  .story-post figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .story-post .checks td:first-child { min-width: 190px; }
+  .story-post .verdict-used { color: var(--good); } .story-post .verdict-unread { color: var(--warm); }
+  .story-post sup.cite { font: 600 11px/1 var(--sans); margin-left: 2px; }
+  .story-post sup.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .marker { background:
+      linear-gradient(104deg, rgba(255,226,79,0) 0.9%, rgba(255,226,79,.85) 2.4%, rgba(255,224,77,.55) 5.8%, rgba(255,224,77,.4) 93%, rgba(255,222,70,.75) 96%, rgba(255,226,79,0) 98%),
+      linear-gradient(183deg, rgba(255,226,79,0) 0%, rgba(255,226,79,.3) 7.9%, rgba(255,226,79,0) 15%);
+    padding: .08em .35em; margin: 0 -.2em; border-radius: 7px 3px 8px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .story-post .mf-tag { display: block; width: max-content; font: 600 11px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); margin-bottom: 3px; }
+  .story-post ol.cite-notes { font: 12.5px/1.5 var(--sans); color: var(--ink2); margin: 10px 0 0; padding-left: 20px; }
+  .story-post ol.cite-notes li { margin-bottom: 3px; }
+  .story-post ol.cite-notes a { color: var(--blue); }
+  @media (min-width: 1480px) {
+    .story-post figure.wide ol.cite-notes { position: absolute; top: 0; left: calc(100% + 28px); width: 210px; margin: 0; padding-left: 18px; border-left: 1px solid var(--rule); }
+  }
+  .story-post span.cite { font: 12.5px/1 var(--sans); color: var(--mute); white-space: nowrap; }
+  .story-post span.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .th-charlie { display: block; font-weight: 400; }
+  .story-post .new-tag { display: inline-block; font: 700 10px/1.4 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #8a6d00; background: #fff2b3; border-radius: 4px; padding: 0 5px; margin-left: 3px; vertical-align: 2px; }
+  .story-post sup.snm { font: 600 10.5px/1 var(--sans); margin-left: 1px; }
+  .story-post sup.snm a { color: var(--warm); text-decoration: none; }
+  .story-post .sn { display: none; font: 13px/1.5 var(--sans); color: var(--ink2); }
+  .story-post .sn b { color: var(--warm); margin-right: 3px; }
+  .story-post .sn.open { display: block; margin: 6px 0 10px; padding: 8px 12px; background: #faf8f3; border-radius: 6px; }
+  @media (min-width: 1320px) {
+    .story-post .sn, .story-post .sn.open { display: block; float: right; clear: right; width: 210px; margin: 2px -250px 10px 0; padding: 0 0 0 12px; background: none; border-left: 2px solid var(--warm-soft); border-radius: 0; }
+  }
+  .story-post section.refs { margin-top: 48px; font: 13px/1.55 var(--sans); color: var(--ink2); }
+  .story-post section.refs h3 { font-size: 15px; margin: 0 0 8px; }
+  .story-post section.refs ol { padding-left: 22px; margin: 0; }
+  .story-post section.refs li { margin-bottom: 6px; }
+  .story-post section.refs a { color: var(--blue); }
+  .story-post .scroll { overflow-x: auto; }
+  .story-post .share { display: flex; gap: 10px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .story-post .share a.icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink2); border: 1px solid var(--rule); }
+  .story-post .share a.icon:hover, .story-post .share a.icon:focus { color: var(--ink); background: var(--grid); }
+  .story-post ul.tight { margin: 0 0 16px; padding-left: 22px; } .story-post ul.tight li { margin-bottom: 6px; }
+  .story-post .unused-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
+  @media (max-width: 560px) { .story-post { font-size: 17px; } .story-post h1 { font-size: 31px; } .story-post h2 { font-size: 22px; } .story-post .checks { font-size: 13px; } }
+  .story-post figure.teaser video { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule); }
+
+  .story-post td, .story-post th, .story-post a, .story-post strong { font-family: inherit; font-size: inherit; }
+  .story-post p { font-family: inherit; font-size: inherit; color: inherit; line-height: inherit; }
+  .story-post h2, .story-post h3 { display: block; }
+  .story-post main { padding: 0 0 48px; max-width: none; }
+  .story-post header.hero { text-align: left; margin: 0 0 28px; }
+  .story-post .dek { margin: 0; max-width: none; }
+</style>
+<div class="story-post"><main>
+
+<header class="hero">
+  <p class="dek">A looped language model runs the same layers three times. Where does it use the hidden middle step of a two-step question? Swapping states between questions gives a clear answer, and it also says something uncomfortable about lenses.</p>
+  <p class="byline">Shengjie Xu</p>
+  <p class="status">I drafted and revised this post with help from Claude.</p>
+  <p class="status status2">A report on Phase 1 of the NDIF Looped Lens Challenge <span class="cite">[<a href="#ref-1">1</a>]</span>. Not peer reviewed.</p>
+</header>
+
+<h2>A meeting that happens three times</h2>
+
+<div class="story">
+<p>Picture a committee that meets three times on the same question. After each meeting everyone goes home, and the next meeting starts from scratch. The only thing carried from one meeting to the next is a short note passed under the door.</p>
+<p>You want to know which meeting actually works out the answer. So you sneak in and swap the minutes of the first or second meeting with the minutes from a different question. Nothing changes: the committee still gives the right answer. Swap the minutes of the third meeting, and the answer changes.</p>
+<p>Tempting conclusion: the first two meetings do nothing. But cancel them, and the committee never answers at all. Blank out the note under the door, and it guesses.</p>
+<p>The note is the whole story. It does not contain the answer. It says <i>where to look</i>: “the fact you need is in the second paragraph.” The third meeting goes there and reads it.</p>
+</div>
+
+<p>That is what we found inside Inkling 2 Mini <span class="cite">[<a href="#ref-2">2</a>]</span>, a looped transformer, with the passes in place of meetings and the model's cross-pass messages in place of the note<sup class="snm"><a href="#sn-1" data-sn="1" aria-label="side note 1">1</a></sup><span class="sn" id="sn-1"><b>1</b> The model's code calls them messages; Goodfire calls the same mechanism cross-loop attention [3].</span>. Below is the evidence, in four steps.</p>
+
+<figure class="teaser">
+  <video controls muted playsinline preload="metadata" poster="/images/blog/loop/loop_demo_poster.jpg" width="1000" height="516">
+    <source src="/images/blog/loop/loop_demo.mp4" type="video/mp4">
+  </video>
+  <figcaption>The whole argument in 40 seconds: real top answers of Inkling 2 Mini on these prompts. (The Alice and Bob here are people in the prompt, not the students of <a href="/blog/sharing-a-variable-is-not-using-it/">part 1</a>.)</figcaption>
+</figure>
+
+<h2><span class="num">1</span>The model</h2>
+
+<p>Inkling 2 Mini runs a block of its middle layers three times. Each pass restarts from the same early layers and hears from the pass before only through messages. If loops refined an answer step by step, you would expect pass 1 to find the bridge of a two-step question (“Alice's mentor is Bob; Bob lives in Paris”), and pass 2 or 3 to use it.</p>
+
+<p>We test that with swaps<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> A swap replaces a site's state with the same site's state from another question, and asks whether the answer changes the way the other question predicts.</span>: put another question's states into one place, and see whether the answer follows. We use three kinds of question: in-context hops (the facts are in the prompt), hops from memory (landmark → country → attribute), and arithmetic like (a + b) × c.</p>
+
+<h2><span class="num">2</span>Swapping the first two passes changes almost nothing</h2>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Share of pairs whose answer moves when the swap is confined to pass 1, 2 or 3, for five kinds of question. Pass 1 and 2 swaps move at most 0.11; pass 3 swaps move 0.58 to 1.00.">
+<line x1="44" x2="670" y1="238.0" y2="238.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="242.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">0.0</text>
+<line x1="44" x2="670" y1="139.0" y2="139.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="143.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">0.5</text>
+<line x1="44" x2="670" y1="40.0" y2="40.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="44.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">1.0</text>
+<rect x="66.3" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>In-context hop, people, pass 1: 0.00</title></rect>
+
+<rect x="93.8" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>In-context hop, people, pass 2: 0.00</title></rect>
+
+<rect x="121.4" y="51.9" width="25.5" height="186.1" rx="3" fill="#3aa9e8"><title>In-context hop, people, pass 3: 0.94</title></rect>
+<text x="134.1" y="46.9" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.94</text>
+<text x="106.6" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">In-context hop,</text>
+<text x="106.6" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">people</text>
+<rect x="191.5" y="234.0" width="25.5" height="4.0" rx="3" fill="#c9a2e8"><title>In-context hop, objects, pass 1: 0.02</title></rect>
+
+<rect x="219.0" y="230.1" width="25.5" height="7.9" rx="3" fill="#8f9cf2"><title>In-context hop, objects, pass 2: 0.04</title></rect>
+
+<rect x="246.6" y="83.6" width="25.5" height="154.4" rx="3" fill="#3aa9e8"><title>In-context hop, objects, pass 3: 0.78</title></rect>
+<text x="259.3" y="78.6" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.78</text>
+<text x="231.8" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">In-context hop,</text>
+<text x="231.8" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">objects</text>
+<rect x="316.7" y="234.0" width="25.5" height="4.0" rx="3" fill="#c9a2e8"><title>Memory two-hop, pass 1: 0.02</title></rect>
+
+<rect x="344.2" y="216.2" width="25.5" height="21.8" rx="3" fill="#8f9cf2"><title>Memory two-hop, pass 2: 0.11</title></rect>
+<text x="357.0" y="211.2" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.11</text>
+<rect x="371.8" y="123.2" width="25.5" height="114.8" rx="3" fill="#3aa9e8"><title>Memory two-hop, pass 3: 0.58</title></rect>
+<text x="384.5" y="118.2" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.58</text>
+<text x="357.0" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Memory</text>
+<text x="357.0" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">two-hop</text>
+<rect x="441.9" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>Arithmetic, operands, pass 1: 0.00</title></rect>
+
+<rect x="469.4" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>Arithmetic, operands, pass 2: 0.00</title></rect>
+
+<rect x="497.0" y="40.0" width="25.5" height="198.0" rx="3" fill="#3aa9e8"><title>Arithmetic, operands, pass 3: 1.00</title></rect>
+<text x="509.7" y="35.0" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">1.00</text>
+<text x="482.2" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Arithmetic,</text>
+<text x="482.2" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">operands</text>
+<rect x="567.1" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>Arithmetic, all but c, pass 1: 0.00</title></rect>
+
+<rect x="594.6" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>Arithmetic, all but c, pass 2: 0.00</title></rect>
+
+<rect x="622.2" y="42.0" width="25.5" height="196.0" rx="3" fill="#3aa9e8"><title>Arithmetic, all but c, pass 3: 0.99</title></rect>
+<text x="634.9" y="37.0" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.99</text>
+<text x="607.4" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Arithmetic,</text>
+<text x="607.4" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">all but c</text>
+<rect x="52" y="10" width="12" height="12" rx="2" fill="#c9a2e8"/><text x="70" y="20.5" font-size="12.5" class="svg-ink2">swap in pass 1 only</text>
+<rect x="212" y="10" width="12" height="12" rx="2" fill="#8f9cf2"/><text x="230" y="20.5" font-size="12.5" class="svg-ink2">pass 2 only</text>
+<rect x="322" y="10" width="12" height="12" rx="2" fill="#3aa9e8"/><text x="340" y="20.5" font-size="12.5" class="svg-ink2">pass 3 only</text>
+</svg>
+<figcaption><b>Only pass 3 moves the answer.</b> Share of question pairs in which the answer moves the way the swap predicts, when the swap is confined to one pass. Each bar is 120–150 test pairs; the model answers these prompts correctly 90–100% of the time.</figcaption>
+</figure>
+
+<p>Swapping another question's states into pass 1 or pass 2, at the answer position, the entity or the operands, moves the answer in at most 11% of pairs. Swapping them in pass 3 moves it in 58–100%.</p>
+
+<p>Yet all three passes are needed. With only one or two passes the model never produces the answer, and with the messages into pass 3 zeroed it answers at chance. So the earlier passes contribute something, and it is not in the states we swapped.</p>
+
+<h2><span class="num">3</span>The messages carry a pointer</h2>
+
+<p>For in-context hops, we swapped only the messages into pass 3, taken from a different prompt. <span class="marker">The answer moved to the host prompt's <i>other</i> chain in 97–100% of pairs, and never to the other prompt's city.</span> The message does not carry “Paris” or “Rome”. It carries which of the prompt's two chains to follow: a pointer.</p>
+
+<p>The pointer is sent from the question's tokens (“In which city does Alice's mentor live?”), and a small subspace of the messages, 16 of their 9,216 dimensions, carries all of it. Moving the messages part of the way from one prompt to the other works like a switch, not a dial.</p>
+
+<p>Pointers like this are known within a single pass of ordinary transformers, from work on how models bind entities <span class="cite">[<a href="#ref-4">4</a>, <a href="#ref-5">5</a>]</span>. What is new here is the route: in a looped model the pointer crosses between passes through the messages<sup class="snm"><a href="#sn-3" data-sn="3" aria-label="side note 3">3</a></sup><span class="sn" id="sn-3"><b>3</b> With three chains in the prompt, the pointer mixes the order in which chains are mentioned with where the fact sits; we have not separated the two.</span>.</p>
+
+<h2><span class="num">4</span>The last loop reads the values</h2>
+
+<p>Late in pass 3, the answer position itself holds a pointer to a place in the prompt. Swap it, and the model answers with the <i>host</i> prompt's other value, not the donor's.</p>
+
+<p>Arithmetic works differently. The messages carry no operand values at all. Pass 3 reads the operands straight from their own tokens and forms the sum itself: <span class="marker">swap one operand there, and the model gives the mixed answer, (a′ + b) × c, in 83–93% of pairs.</span> In passes 1 and 2, the same swap does nothing.</p>
+
+<h2><span class="num">5</span>What this means for lenses</h2>
+
+<p>The challenge asks for a lens that names the hidden middle step from the last prompt token. But no task routes its answer through that token: swapping its state with another question's, at any pass, changes the answer in at most 11% of pairs.</p>
+
+<p>Our own entry scored 0.9775 on the public leaderboard from that position. A swap test shows what it measures: <span class="marker">put another question's state in, and the lens still names the original question's answer; it follows the swapped-in state in only 1% of readouts.</span> The lens lets the model's later layers run on the original prompt, and those layers simply recompute the answer from the prompt. A high score from a position is not evidence that the state there holds the answer.</p>
+
+<p>This is the same lesson as <a href="/blog/sharing-a-variable-is-not-using-it/">part 1</a>, inside one model: a learned subspace can move the answer at many sites where the model's own state does nothing<sup class="snm"><a href="#sn-4" data-sn="4" aria-label="side note 4">4</a></sup><span class="sn" id="sn-4"><b>4</b> For example, a direction learned at the answer position in pass 1 or 2 flips control pairs about as often as test pairs; it steers the model without carrying the variable.</span>, so “can be written” is not “is used” <span class="cite">[<a href="#ref-6">6</a>, <a href="#ref-7">7</a>]</span>. A cheap fix for lens benchmarks: add a swap test. Put in another question's state; does the readout follow it?<sup class="snm"><a href="#sn-5" data-sn="5" aria-label="side note 5">5</a></sup><span class="sn" id="sn-5"><b>5</b> Patchscopes avoid part of the problem by reading a state inside a separate prompt that does not contain the question [8].</span></p>
+
+<h3>What we haven't shown</h3>
+<ul class="tight">
+  <li>All tests use templated prompts and one model.</li>
+  <li>We have not yet swapped the question tokens' states in passes 1 and 2, or tested whether pass 2 relays a pointer it received from pass 1.</li>
+  <li>Other looped designs feed each pass straight into the next instead of restarting; whether the same split appears there is open.</li>
+</ul>
+
+<section class="refs" aria-label="References"><h3>References</h3><ol>
+<li id="ref-1">NDIF (2026). The Looped Lens Challenge. <a href="https://ndif.us/looped-lens-challenge/">ndif.us</a></li>
+<li id="ref-2">Thinking Machines (2026). Inkling 2 Mini. <a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">huggingface.co</a></li>
+<li id="ref-3">Goodfire (2026). Interpreting Inkling 2 Mini. <a href="https://www.goodfire.com/research/interpreting-inkling-2-mini">www.goodfire.com</a></li>
+<li id="ref-4">Feng &amp; Steinhardt (2024). How do language models bind entities in context? <i>ICLR</i>. <a href="https://arxiv.org/abs/2310.17191">arxiv.org</a></li>
+<li id="ref-5">Prakash et al. (2025). Language models use lookbacks to track beliefs. <a href="https://arxiv.org/abs/2505.14685">arxiv.org</a></li>
+<li id="ref-6">Geiger, Wu, Potts, Icard &amp; Goodman (2024). Finding alignments between interpretable causal variables and distributed neural representations. <i>CLeaR</i>. <a href="https://arxiv.org/abs/2303.02536">arxiv.org</a></li>
+<li id="ref-7">Makelov, Lange &amp; Nanda (2024). Is this the subspace you are looking for? An interpretability illusion for subspace activation patching. <i>ICLR</i>. <a href="https://arxiv.org/abs/2311.17030">arxiv.org</a></li>
+<li id="ref-8">Ghandeharioun, Caciularu, Pearce, Dixon &amp; Geva (2024). Patchscopes: a unifying framework for inspecting hidden representations of language models. <i>ICML</i>. <a href="https://arxiv.org/abs/2401.06102">arxiv.org</a></li>
+</ol></section>
+
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  document.querySelectorAll("sup.snm a").forEach(a => a.addEventListener("click", e => {
+    if (matchMedia("(min-width: 1320px)").matches) { e.preventDefault(); return; }
+    e.preventDefault(); document.getElementById("sn-" + a.dataset.sn).classList.toggle("open");
+  }));
+})();
+</script>
+
+</div>
+{% endraw %}
