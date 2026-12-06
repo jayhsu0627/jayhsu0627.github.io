@@ -231,7 +231,7 @@ published: true
   <th>Transplant of the note works?</th>
   <th>Model's own state matters?</th>
   <th>Photocopy of the whole page works?</th>
-  <th>Charlie's note works too?</th>
+  <th>Learned, not a copied word?</th>
   <th>Reading</th>
 </tr></thead>
 <tbody>
@@ -240,7 +240,7 @@ published: true
   <td><span class="v yes">✓ Yes <small>T 0.94–1.02</small></span></td>
   <td><span class="v yes">✓ Yes</span></td>
   <td><span class="v yes">✓ Yes <small>0.88–0.98</small></span></td>
-  <td><span class="v neutral">✗ No <small>tested at 160M</small></span></td>
+  <td><span class="v yes">✓ Yes <small>tested at 160M</small></span></td>
   <td class="verdict-used">Shared and used</td>
 </tr>
 <tr>
@@ -248,7 +248,7 @@ published: true
   <td><span class="v yes">✓ Yes <small>T 0.92–1.00</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
-  <td><span class="v warn">⚠ Yes <small>14 of 14 tried</small></span></td>
+  <td><span class="v no">✗ No <small>Charlie’s note works</small></span></td>
   <td class="verdict-unread">A copied word, not read</td>
 </tr>
 <tr>
@@ -256,13 +256,13 @@ published: true
   <td><span class="v yes">✓ Yes <small>T 0.96</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
-  <td><span class="v neutral">✗ No</span></td>
+  <td><span class="v yes">✓ Yes</span></td>
   <td class="verdict-unread">Learned and shared, not read</td>
 </tr>
 </tbody>
 </table>
 </div>
-<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Charlie” is the same architecture with random weights; a “yes” there means what moved is a copied word. Numbers are medians over model pairs.</figcaption>
+<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
 </figure>
 
 <p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</p>
