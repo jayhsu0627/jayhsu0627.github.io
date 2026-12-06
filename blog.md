@@ -13,14 +13,12 @@ permalink: /blog/
   {% for post in sorted_posts %}
   {% if post.categories contains 'blog' or post.categories == 'blog' %}
   <tr>
-    {% if post.thumb %}
-    <td style="padding:2.5%;width:30%;vertical-align:middle;min-width:120px">
-      <a href="{{ post.url }}"><img src="{{ post.thumb }}" alt="" style="width:100%;height:auto;border-radius:6px;display:block;"></a>
-    </td>
-    {% endif %}
-    <td style="padding:2.5%;width:{% if post.thumb %}70%{% else %}100%{% endif %};vertical-align:middle">
+    <td style="padding:2.5%;width:100%;vertical-align:middle">
       <a href="{{ post.url }}"><h3>{{post.title}}</h3></a>
       <br>
+      {% if post.thumb %}
+      <a href="{{ post.url }}"><img src="{{ post.thumb }}" alt="" style="width:240px;max-width:100%;height:auto;border-radius:6px;display:block;margin:8px 0 4px;"></a>
+      {% endif %}
       <em>{{ post.date | date: "%B %d, %Y" }}</em>
       <br>
       <p></p>
