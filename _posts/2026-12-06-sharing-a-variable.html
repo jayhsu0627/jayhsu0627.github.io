@@ -1,20 +1,16 @@
 ---
-layout: null
+layout: blog_layout
 title: "Sharing a variable is not using it"
 date: 2026-12-06 00:00:00 +00:00
 permalink: /blog/sharing-a-variable-is-not-using-it/
 categories: blog
 author: "Shengjie Xu"
+authors: "<strong>Shengjie Xu</strong>"
+venue: "Personal Blog"
 excerpt: "Separately trained language models carry the same internal variable, and you can move it from one model into another. But the move also works where the receiving model never looks. A story about two students and a margin, and three checks that tell the cases apart."
 published: true
 ---
-{% raw %}<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Sharing a variable is not using it</title>
+{% raw %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -24,81 +20,84 @@ published: true
     --good: #1a7f4b; --good-soft: #e5f3eb; --bad: #b42318; --bad-soft: #fbe9e7;
     --serif: 'Source Serif 4', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'DM Mono', ui-monospace, Menlo, monospace;
   }
-  * { box-sizing: border-box; }
-  html { background: var(--paper); }
-  body { margin: 0; color: var(--ink); font: 18px/1.65 var(--serif); }
-  main { max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; }
-  header.hero { text-align: center; margin-bottom: 40px; }
-  .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
-  h1 { font: 700 40px/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -0.01em; }
-  .dek { font: 400 19px/1.55 var(--sans); color: var(--ink2); max-width: 600px; margin: 0 auto; }
-  .byline { font: 600 15px/1.4 var(--sans); color: var(--ink); margin: 18px 0 0; }
-  .status { font: 13px/1.5 var(--sans); color: var(--mute); margin-top: 18px; }
-  h2 { font: 700 26px/1.25 var(--sans); margin: 56px 0 12px; }
-  h2 .num { color: var(--mute); font-weight: 500; margin-right: 8px; }
-  h3 { font: 600 18px/1.35 var(--sans); margin: 28px 0 6px; }
-  p { margin: 0 0 16px; }
-  a { color: var(--blue); }
-  em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
-  .ana { color: var(--blue); } .ben { color: var(--warm); }
-  .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
-  .story p:last-child { margin-bottom: 0; }
-  .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
-  .aside b { color: var(--ink); }
-  table.map { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 8px 0 4px; }
-  table.map th, table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-  table.map th { font-weight: 600; color: var(--ink2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--rule); }
-  table.map td:first-child { white-space: nowrap; font-weight: 600; }
-  .eq { font: 20px/1.4 var(--sans); text-align: center; margin: 22px 0; color: var(--ink); }
-  .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 16px; }
-  .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
-  .frac span:last-child { padding: 2px 6px 0; }
-  figure { margin: 28px 0 32px; }
-  figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
-  figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
-  figcaption b { color: var(--ink); }
-  .svg-ink { fill: var(--ink); } .svg-ink2 { fill: var(--ink2); } .svg-mute { fill: var(--mute); }
-  .svg-grid { stroke: var(--grid); } .svg-rule { stroke: var(--rule); }
-  .svg-blue { fill: var(--blue); } .svg-blue-s { stroke: var(--blue); } .svg-bluesoft { fill: var(--blue-soft); }
-  .svg-warm { fill: var(--warm); } .svg-warm-s { stroke: var(--warm); } .svg-warmsoft { fill: var(--warm-soft); }
-  .svg-card { fill: var(--card); } .svg-paper { stroke: var(--paper); }
-  .hit { fill: transparent; cursor: default; }
-  .tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--ink); color: var(--paper);
+  .story-post * { box-sizing: border-box; }
+  .story-post { background: var(--paper); }
+  .story-post { margin: 0; color: var(--ink); font: 18px/1.65 var(--serif); }
+  .story-post main { max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; }
+  .story-post header.hero { text-align: center; margin-bottom: 40px; }
+  .story-post .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+  .story-post h1 { font: 700 40px/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -0.01em; }
+  .story-post .dek { font: 400 19px/1.55 var(--sans); color: var(--ink2); max-width: 600px; margin: 0 auto; }
+  .story-post .byline { font: 600 15px/1.4 var(--sans); color: var(--ink); margin: 18px 0 0; }
+  .story-post .status { font: 13px/1.5 var(--sans); color: var(--mute); margin-top: 18px; }
+  .story-post h2 { font: 700 26px/1.25 var(--sans); margin: 56px 0 12px; }
+  .story-post h2 .num { color: var(--mute); font-weight: 500; margin-right: 8px; }
+  .story-post h3 { font: 600 18px/1.35 var(--sans); margin: 28px 0 6px; }
+  .story-post p { margin: 0 0 16px; }
+  .story-post a { color: var(--blue); }
+  .story-post em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
+  .story-post .ana { color: var(--blue); } .story-post .ben { color: var(--warm); }
+  .story-post .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
+  .story-post .story p:last-child { margin-bottom: 0; }
+  .story-post .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
+  .story-post .aside b { color: var(--ink); }
+  .story-post table.map { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 8px 0 4px; }
+  .story-post table.map th, .story-post table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .story-post table.map th { font-weight: 600; color: var(--ink2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--rule); }
+  .story-post table.map td:first-child { white-space: nowrap; font-weight: 600; }
+  .story-post .eq { font: 20px/1.4 var(--sans); text-align: center; margin: 22px 0; color: var(--ink); }
+  .story-post .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 16px; }
+  .story-post .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
+  .story-post .frac span:last-child { padding: 2px 6px 0; }
+  .story-post figure { margin: 28px 0 32px; }
+  .story-post figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .story-post figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
+  .story-post figcaption b { color: var(--ink); }
+  .story-post .svg-ink { fill: var(--ink); } .story-post .svg-ink2 { fill: var(--ink2); } .story-post .svg-mute { fill: var(--mute); }
+  .story-post .svg-grid { stroke: var(--grid); } .story-post .svg-rule { stroke: var(--rule); }
+  .story-post .svg-blue { fill: var(--blue); } .story-post .svg-blue-s { stroke: var(--blue); } .story-post .svg-bluesoft { fill: var(--blue-soft); }
+  .story-post .svg-warm { fill: var(--warm); } .story-post .svg-warm-s { stroke: var(--warm); } .story-post .svg-warmsoft { fill: var(--warm-soft); }
+  .story-post .svg-card { fill: var(--card); } .story-post .svg-paper { stroke: var(--paper); }
+  .story-post .hit { fill: transparent; cursor: default; }
+  .story-post .tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--ink); color: var(--paper);
          font: 13px/1.45 var(--sans); padding: 6px 9px; border-radius: 5px; max-width: 300px; }
-  details { font: 14px/1.5 var(--sans); color: var(--ink2); margin-top: 8px; }
-  details summary { cursor: pointer; }
-  details table { border-collapse: collapse; margin-top: 8px; width: 100%; }
-  details td, details th { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; font-variant-numeric: tabular-nums; }
-  .checks { width: 100%; border-collapse: separate; border-spacing: 0; font: 14.5px/1.4 var(--sans); }
-  .checks th { font-weight: 600; font-size: 12.5px; color: var(--ink2); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
-  .checks th:first-child { text-align: left; }
-  .checks td { padding: 10px 6px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
-  .checks td:first-child { text-align: left; }
-  .checks td:last-child { text-align: left; font-weight: 600; }
-  .site { font-weight: 600; } .site small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
-  .v { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
-  .v small { font-weight: 400; opacity: .85; }
-  .v.yes { background: var(--good-soft); color: var(--good); }
-  .v.no { background: var(--bad-soft); color: var(--bad); }
-  .v.warn { background: var(--warm-soft); color: var(--warm); }
-  .v.neutral { background: var(--grid); color: var(--ink2); }
-  figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
-  .checks td:first-child { min-width: 190px; }
-  .verdict-used { color: var(--good); } .verdict-unread { color: var(--warm); }
-  .scroll { overflow-x: auto; }
-  ul.tight { margin: 0 0 16px; padding-left: 22px; } ul.tight li { margin-bottom: 6px; }
-  .unused-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
-  @media (max-width: 560px) { body { font-size: 17px; } h1 { font-size: 31px; } h2 { font-size: 22px; } .checks { font-size: 13px; } }
+  .story-post details { font: 14px/1.5 var(--sans); color: var(--ink2); margin-top: 8px; }
+  .story-post details summary { cursor: pointer; }
+  .story-post details table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  .story-post details td, .story-post details th { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; font-variant-numeric: tabular-nums; }
+  .story-post .checks { width: 100%; border-collapse: separate; border-spacing: 0; font: 14.5px/1.4 var(--sans); }
+  .story-post .checks th { font-weight: 600; font-size: 12.5px; color: var(--ink2); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
+  .story-post .checks th:first-child { text-align: left; }
+  .story-post .checks td { padding: 10px 6px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
+  .story-post .checks td:first-child { text-align: left; }
+  .story-post .checks td:last-child { text-align: left; font-weight: 600; }
+  .story-post .site { font-weight: 600; } .story-post .site small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
+  .story-post .v { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .story-post .v small { font-weight: 400; opacity: .85; }
+  .story-post .v.yes { background: var(--good-soft); color: var(--good); }
+  .story-post .v.no { background: var(--bad-soft); color: var(--bad); }
+  .story-post .v.warn { background: var(--warm-soft); color: var(--warm); }
+  .story-post .v.neutral { background: var(--grid); color: var(--ink2); }
+  .story-post figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .story-post .checks td:first-child { min-width: 190px; }
+  .story-post .verdict-used { color: var(--good); } .story-post .verdict-unread { color: var(--warm); }
+  .story-post .scroll { overflow-x: auto; }
+  .story-post ul.tight { margin: 0 0 16px; padding-left: 22px; } .story-post ul.tight li { margin-bottom: 6px; }
+  .story-post .unused-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
+  @media (max-width: 560px) { .story-post { font-size: 17px; } .story-post h1 { font-size: 31px; } .story-post h2 { font-size: 22px; } .story-post .checks { font-size: 13px; } }
+
+  .story-post td, .story-post th, .story-post a, .story-post strong { font-family: inherit; font-size: inherit; }
+  .story-post p { font-family: inherit; font-size: inherit; color: inherit; line-height: inherit; }
+  .story-post h2, .story-post h3 { display: block; }
+  .story-post main { padding: 0 0 48px; max-width: none; }
+  .story-post header.hero { text-align: left; margin: 0 0 28px; }
+  .story-post .dek { margin: 0; max-width: none; }
 </style>
-</head>
-<body>
-<main>
+<div class="story-post"><main>
 
 <header class="hero">
-  <div class="kicker">Interpretability · work in progress</div>
-  <h1>Sharing a variable is not using it</h1>
   <p class="dek">Separately trained language models carry the same internal variable, and you can move it from one model into another. But the move also works at places where the receiving model never looks. Here is how to tell the difference.</p>
-  <p class="byline">Shengjie Xu · December 2026</p>
+  <p class="byline">Shengjie Xu</p>
   <p class="status">Draft write-up. Every test was written down before it was run. Not yet peer reviewed.</p>
 </header>
 
@@ -340,6 +339,5 @@ published: true
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
 })();
 </script>
-</body>
-</html>
+</div>
 {% endraw %}
