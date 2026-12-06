@@ -51,8 +51,9 @@ published: true
   .story-post .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
   .story-post .frac span:last-child { padding: 2px 6px 0; }
   .story-post figure { margin: 28px 0 32px; }
-  .story-post figure.teaser { margin: 0 0 36px; }
-  .story-post figure.teaser img { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .story-post figure.teaser { margin: 28px 0 32px; text-align: center; }
+  .story-post figure.teaser img { width: 70%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+  @media (max-width: 560px) { .story-post figure.teaser img { width: 100%; } }
   .story-post figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
   .story-post figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
   .story-post figcaption b { color: var(--ink); }
@@ -107,11 +108,6 @@ published: true
   <p class="status">Draft write-up. Every test was written down before it was run. Not yet peer reviewed.</p>
 </header>
 
-<figure class="teaser">
-  <img src="/images/blog/sharing-variable-teaser.jpg" width="1376" height="768" alt="Illustration: two students, Alice in a striped sweater and Bob in a yellow beanie, share a puzzle book at a desk. Each has their own scratch paper; Bob's has 'margin' and 'swap?' scribbled in the corner.">
-  <figcaption>Alice and Bob, each with their own scratch paper. (Illustration made with Gemini.)</figcaption>
-</figure>
-
 <h2>Two students and a margin</h2>
 
 <div class="story">
@@ -120,6 +116,11 @@ published: true
 <p>The tempting conclusion: <em class="name ben">Bob</em> keeps the same note, in the same place, and uses it the same way.</p>
 <p>Now the twist. <em class="name ben">Bob</em>’s page has a margin he never looks at while he works. Write the note there instead, in heavy marker, and his answer <i>still</i> flips: the ink bleeds into the next line he writes. The transplant “worked”, yet <em class="name ben">Bob</em> never reads that margin.</p>
 </div>
+
+<figure class="teaser">
+  <img src="/images/blog/sharing-variable-teaser.jpg" width="1376" height="768" alt="Illustration: two students, Alice in a striped sweater and Bob in a yellow beanie, share a puzzle book at a desk. Each has their own scratch paper; Bob's has 'margin' and 'swap?' scribbled in the corner.">
+  <figcaption>Alice and Bob, each with their own scratch paper. (Illustration made with Gemini.)</figcaption>
+</figure>
 
 <p>How would you catch this? Not with more transplants: they work in the margin too. You have to ask <em class="name ben">Bob</em>’s own page. Take his scratch paper from the other version of the puzzle and swap in just that spot. If his answer doesn’t move, that spot was never part of how he works.</p>
 
