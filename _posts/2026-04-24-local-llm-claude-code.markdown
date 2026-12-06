@@ -9,6 +9,8 @@ author: "jayhsu"
 authors: "<strong>jayhsu</strong>"
 venue: "Personal Blog"
 highlight: true
+thumb: /images/blog/claude-locally-tn.jpg
+excerpt: "I got tired of constantly renewing my Claude usage limits. So, for the past week, I've been trying to completely replace the Claude 3.5 Sonnet backend of the official claude-code CLI with local open-source LLMs."
 published: true
 ---
 

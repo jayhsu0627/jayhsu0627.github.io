@@ -9,6 +9,8 @@ author: "jayhsu"
 authors: "<strong>jayhsu</strong>"
 venue: "Personal Blog"
 highlight: true
+thumb: /images/blog/od-11-tn.jpg
+excerpt: "The story all started with this shitty little boombox—a $10 Goodwill find I picked up with my wife. The convenience is great, but the sound is genuinely terrible."
 published: true
 ---
 
