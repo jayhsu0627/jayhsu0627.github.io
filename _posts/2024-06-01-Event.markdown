@@ -2,7 +2,7 @@
 layout: post
 title:  "Event Camera 3D Gaussian Splatting"
 date:   2024-06-01 18:08:39 +00:00
-image: /images/drums_splatfacto_big_no_diff.gif
+image: /images/event3dgs_orbit.gif
 categories: UMD
 course: CMSC 848B - Computational Imaging
 author: "Shengjie Xu"
