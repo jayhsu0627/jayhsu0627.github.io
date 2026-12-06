@@ -98,14 +98,22 @@ published: true
   @media (min-width: 1480px) {
     .story-post figure.wide ol.cite-notes { position: absolute; top: 0; left: calc(100% + 28px); width: 210px; margin: 0; padding-left: 18px; border-left: 1px solid var(--rule); }
   }
-  .story-post sup.fn { font: 600 10.5px/1 var(--sans); margin-left: 1px; }
-  .story-post sup.fn a { color: var(--mute); text-decoration: none; padding: 0 1px; }
-  .story-post sup.fn a:hover, .story-post sup.fn a:focus { color: var(--blue); }
-  .story-post section.notes { margin-top: 48px; font: 13.5px/1.55 var(--sans); color: var(--ink2); }
-  .story-post section.notes h3 { font-size: 15px; margin: 0 0 8px; }
-  .story-post section.notes ol { padding-left: 22px; margin: 0; }
-  .story-post section.notes li { margin-bottom: 6px; }
-  .story-post section.notes a.back { color: var(--mute); text-decoration: none; }
+  .story-post span.cite { font: 12.5px/1 var(--sans); color: var(--mute); white-space: nowrap; }
+  .story-post span.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .new-tag { display: inline-block; font: 700 10px/1.4 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #8a6d00; background: #fff2b3; border-radius: 4px; padding: 0 5px; margin-left: 3px; vertical-align: 2px; }
+  .story-post sup.snm { font: 600 10.5px/1 var(--sans); margin-left: 1px; }
+  .story-post sup.snm a { color: var(--warm); text-decoration: none; }
+  .story-post .sn { display: none; font: 13px/1.5 var(--sans); color: var(--ink2); }
+  .story-post .sn b { color: var(--warm); margin-right: 3px; }
+  .story-post .sn.open { display: block; margin: 6px 0 10px; padding: 8px 12px; background: #faf8f3; border-radius: 6px; }
+  @media (min-width: 1320px) {
+    .story-post .sn, .story-post .sn.open { display: block; float: right; clear: right; width: 210px; margin: 2px -250px 10px 0; padding: 0 0 0 12px; background: none; border-left: 2px solid var(--warm-soft); border-radius: 0; }
+  }
+  .story-post section.refs { margin-top: 48px; font: 13px/1.55 var(--sans); color: var(--ink2); }
+  .story-post section.refs h3 { font-size: 15px; margin: 0 0 8px; }
+  .story-post section.refs ol { padding-left: 22px; margin: 0; }
+  .story-post section.refs li { margin-bottom: 6px; }
+  .story-post section.refs a { color: var(--blue); }
   .story-post .scroll { overflow-x: auto; }
   .story-post .share { display: flex; gap: 10px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); }
   .story-post .share a.icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink2); border: 1px solid var(--rule); }
@@ -126,7 +134,7 @@ published: true
 <header class="hero">
   <p class="dek">Separately trained language models carry the same internal variable, and you can move it from one model into another. But the move also works at places where the receiving model never looks. Here is how to tell the difference.</p>
   <p class="byline">Shengjie Xu</p>
-  <p class="status">Draft write-up. Every test was written down before it was run.<sup class="fn"><a href="#fn-1" id="fnref-1" data-note="Each test’s threshold and how its result would be read were written in a dated log before the test ran. The few changes made after a trial run are disclosed in the paper." aria-label="footnote 1">1</a></sup> Not yet peer reviewed.</p>
+  <p class="status">Draft write-up. Every test was written down before it was run. Not yet peer reviewed.</p>
 </header>
 
 <h2>Two students and a margin</h2>
@@ -152,20 +160,20 @@ published: true
 <table class="map" aria-label="How the story maps onto the experiments">
 <thead><tr><th>In the story</th><th>In the experiments</th></tr></thead>
 <tbody>
-<tr><td><span class="ana">Alice</span>, <span class="ben">Bob</span></td><td>Two language models, from 160M to 9B parameters<sup class="fn"><a href="#fn-2" id="fnref-2" data-note="“160M” means 160 million parameters, the numbers inside the model that training sets; “9B” is 9 billion." aria-label="footnote 2">2</a></sup>: random seeds of one model, different sizes, different families<sup class="fn"><a href="#fn-3" id="fnref-3" data-note="A random seed fixes the starting weights and the order of the training data. Seeds of one model are copies trained the same way from different random starts. Families are models from different labs." aria-label="footnote 3">3</a></sup></td></tr>
+<tr><td><span class="ana">Alice</span>, <span class="ben">Bob</span></td><td>Two language models, from 160M to 9B parameters: random seeds of one model, different sizes, different families</td></tr>
 <tr><td>A spot on the page</td><td>One layer at one word: the model's internal state there</td></tr>
-<tr><td>The note</td><td>A 16-dimensional subspace found by distributed alignment search (DAS)<sup class="fn"><a href="#fn-4" id="fnref-4" data-note="DAS (Geiger et al., 2024) trains a small set of directions in the model’s internal state so that swapping just those directions between two prompts swaps the model’s answer. We use 16 directions out of the model’s 768 (160M) to 4,096 (8B) dimensions." aria-label="footnote 4">4</a></sup></td></tr>
-<tr><td>Translating shorthand</td><td>A rotation and one scale factor, fitted on matched prompts with no labels<sup class="fn"><a href="#fn-5" id="fnref-5" data-note="The rotation is the one that best lines up the two models’ 16 coordinates on the same training prompts (orthogonal Procrustes); the scale matches their typical size. No answers or interventions go into the fit." aria-label="footnote 5">5</a></sup></td></tr>
-<tr><td>The margin</td><td>An <i>off-route</i> location: writing there changes the answer, the model's own state there does not<sup class="fn"><a href="#fn-6" id="fnref-6" data-note="The term and the test come from Tanyel &amp;amp; Ayvaz (2026): the intervention’s effect is clearly above zero, the model’s own effect is not, and the difference is." aria-label="footnote 6">6</a></sup></td></tr>
+<tr><td>The note</td><td>A small subspace found by distributed alignment search (DAS) <span class="cite">[<a href="#ref-1">1</a>]</span></td></tr>
+<tr><td>Translating shorthand</td><td>A rotation fitted on matched prompts, with no labels <span class="cite">[<a href="#ref-2">2</a>]</span></td></tr>
+<tr><td>The margin</td><td>An <i>off-route</i> location <span class="cite">[<a href="#ref-3">3</a>]</span>: writing there changes the answer, the model's own state there does not</td></tr>
 <tr><td>Bob's own page</td><td>Swapping in the receiving model's own state from the other prompt</td></tr>
 <tr><td>Photocopying Alice's whole page</td><td>Whole-state transfer: map the entire state, not just the subspace</td></tr>
-<tr><td>Charlie, the toddler</td><td>The same architecture with random weights<sup class="fn"><a href="#fn-7" id="fnref-7" data-note="Released untrained (step-0) checkpoints for Pythia, fresh random initializations for the other models. An untrained model has no behavior to fit DAS to, so its “note” is the 16 main directions along which its state changes between the two prompts." aria-label="footnote 7">7</a></sup></td></tr>
+<tr><td>Charlie, the toddler</td><td>The same architecture with random weights</td></tr>
 </tbody>
 </table>
 
 <h2><span class="num">1</span>The transplant test</h2>
 
-<p>In each model we find the subspace that carries the puzzle's variable: which of the two names was repeated. We fit a rotation that lines up model <span class="ana">A</span>'s subspace with model <span class="ben">B</span>'s, using only matched prompts and no answers. Then we read the value from <span class="ana">A</span>, translate it, write it into <span class="ben">B</span>, and see whether <span class="ben">B</span>'s answer follows.</p>
+<p>In each model we find the subspace that carries the puzzle's variable <span class="cite">[<a href="#ref-4">4</a>]</span>: which of the two names was repeated. We fit a rotation that lines up model <span class="ana">A</span>'s subspace with model <span class="ben">B</span>'s, using only matched prompts and no answers. Then we read the value from <span class="ana">A</span>, translate it, write it into <span class="ben">B</span>, and see whether <span class="ben">B</span>'s answer follows.</p>
 
 <figure>
 <svg viewBox="0 0 680 230" role="img" aria-label="Diagram of the transfer test: a value read from model A is rotated and scaled, then written into model B, whose answer flips.">
@@ -200,30 +208,30 @@ published: true
 <p>We score each transplant against what model B's own note can do:</p>
 <div class="eq">transfer ratio <i>T</i> =
   <span class="frac"><span>how often A's note flips B's answer</span><span>how often B's own note does</span></span></div>
-<p><i>T</i> = 1 means A's translated note works exactly as well as B's own. Fifty random rotations give the baseline a transplant has to beat.<sup class="fn"><a href="#fn-8" id="fnref-8" data-note="A transplant beats the baseline when it changes more answers than 95% of fifty random rotations of the same note." aria-label="footnote 8">8</a></sup></p>
+<p><i>T</i> = 1 means A's translated note works exactly as well as B's own. Random rotations of the same note give the baseline a transplant has to beat.</p>
 
 <h2><span class="num">2</span>The note moves between very different models</h2>
 
-<p>We ran the transplant on a ladder of model pairs that share less and less: the same model trained with different random seeds, then different sizes, then different architectures and training data, up to four 7–9B model families (OLMo-3, Llama-3.1, Qwen2.5 and Gemma-2)<sup class="fn"><a href="#fn-9" id="fnref-9" data-note="OLMo-3 7B (AI2), Llama-3.1 8B (Meta), Qwen2.5 7B (Alibaba) and Gemma-2 9B (Google). They differ in tokenizer, width, depth and training data. The smaller rungs use Pythia (EleutherAI) and DataDecide (AI2) models, which come with several seeds." aria-label="footnote 9">9</a></sup>. On every rung the translated note works about as well as the receiving model's own.</p>
+<p>We ran the transplant on a ladder of model pairs that share less and less: the same model trained with different random seeds, then different sizes, then different architectures and training data, up to four 7–9B model families (OLMo-3, Llama-3.1, Qwen2.5 and Gemma-2). On every rung the translated note works about as well as the receiving model's own.</p>
 
 <figure id="ladder">
 <svg viewBox="0 0 680 400" role="img" aria-label="Transfer ratio for eight rungs of the ladder, all between 0.94 and 1.02, with 95 percent intervals between 0.80 and 1.16."></svg>
-<figcaption><b>Every rung transfers.</b> Dot: median transfer ratio <i>T</i> over directed model pairs. Bar: 95% bootstrap interval over pairs.<sup class="fn"><a href="#fn-10" id="fnref-10" data-note="A directed pair is one source and one destination: A into B and B into A count separately. The interval comes from resampling those pairs." aria-label="footnote 10">10</a></sup> The dashed line is “as good as the receiving model's own note”. Hover a row for details.</figcaption>
+<figcaption><b>Every rung transfers.</b> Dot: median transfer ratio <i>T</i> over directed model pairs. Bar: 95% bootstrap interval over pairs. The dashed line is “as good as the receiving model's own note”. Hover a row for details.</figcaption>
 <details><summary>Show the numbers as a table</summary>
 <table id="ladder-table"><thead><tr><th>Model pairs</th><th>Pairs</th><th>Median <i>T</i></th><th>95% interval</th></tr></thead><tbody></tbody></table>
 </details>
 </figure>
 
-<p>What moves is small and abstract. It isn't the names: it's a <b>pointer</b>, one or two directions saying “the repeated name is the first one” or “the second one”.<sup class="fn"><a href="#fn-11" id="fnref-11" data-note="With one direction the note already flips 89% (160M) and 95% (1B) of answers on names it never saw; two directions give 97% in the 7–9B families." aria-label="footnote 11">11</a></sup> Transplant a note from a prompt with completely different names and it still flips the answer.</p>
-<p>Two controls show the note is learned, not just copied from the page. Charlie's test fails: a model with random weights transfers nothing at this spot. And the note also moves at the last word of the prompt, where both prompts read “gave a drink to” and there are no different words to copy.</p>
+<p>What moves is small and abstract. It isn't the names: it's a <b>pointer</b><sup class="snm"><a href="#sn-1" data-sn="1" aria-label="side note 1">1</a></sup><span class="sn" id="sn-1"><b>1</b> One direction is already enough in the smaller models; the large ones use two.</span>, one or two directions saying “the repeated name is the first one” or “the second one”. Transplant a note from a prompt with completely different names and it still flips the answer.</p>
+<p>Two controls show the note is learned, not just copied from the page. Charlie's test fails: a model with random weights transfers nothing at this spot.<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> Checked in the 160M models.</span> And the note also moves at the last word of the prompt, where both prompts read “gave a drink to” and there are no different words to copy.</p>
 
-<div class="aside"><b>Alice and Bob are not identical, though.</b> The parts of each model that build the note (its attention heads) overlap only partly between two training runs<sup class="fn"><a href="#fn-12" id="fnref-12" data-note="After matching heads across two seeds (allowing a shift of one layer), the ten most involved heads overlap by 0.43 (Jaccard index), against 0.82 between two halves of the data in one seed and 0.18 for random matching." aria-label="footnote 12">12</a></sup>, and the layer where the note is clearest varies. They share the note, not every step of how they write it.</div>
+<div class="aside"><b>Alice and Bob are not identical, though.</b> The parts of each model that build the note (its attention heads) overlap only partly between two training runs, and the layer where the note is clearest varies. They share the note, not every step of how they write it.</div>
 
 <h2><span class="num">3</span>The transplant also works in the margin</h2>
 
-<p>Now the margin. A learned subspace intervention can change a model's answer from a location the model itself never reads. This is a known warning for one model at a time. We asked whether it carries over to transplants <i>between</i> models.</p>
+<p>Now the margin. A learned subspace intervention can change a model's answer from a location the model itself never reads. This is a known warning for one model at a time <span class="cite">[<a href="#ref-3">3</a>, <a href="#ref-5">5</a>]</span>. We asked whether it carries over to transplants <i>between</i> models.</p>
 
-<p>On 26 grammar puzzles<sup class="fn"><a href="#fn-13" id="fnref-13" data-note="Tasks from CausalGym (Arora et al., 2024) that the models can perform. Each is a two-way choice, for example a singular or plural verb." aria-label="footnote 13">13</a></sup> (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model.<sup class="fn"><a href="#fn-14" id="fnref-14" data-note="14 spots in seven Pythia-160M seeds and 3 in three DataDecide-1B seeds, from five and three tasks. A spot counts when it is a margin spot in at least 4 of 7 seeds (2 of 3 at 1B) and the note there works well enough to test." aria-label="footnote 14">14</a></sup> <span class="marker"><b>The transplant worked at all 17</b></span>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
+<p>On 26 grammar puzzles <span class="cite">[<a href="#ref-6">6</a>]</span> (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots<sup class="snm"><a href="#sn-3" data-sn="3" aria-label="side note 3">3</a></sup><span class="sn" id="sn-3"><b>3</b> What Tanyel &amp; Ayvaz call off-route cells: the patch has an effect there, the model’s own state does not.</span>: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model.<sup class="snm"><a href="#sn-4" data-sn="4" aria-label="side note 4">4</a></sup><span class="sn" id="sn-4"><b>4</b> 14 in the 160M models and 3 in the 1B models. Most margin spots are too weak to test.</span> <span class="marker"><b>The transplant worked at all 17</b></span>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
 
 <p>Then Charlie's test: a random-weight model transfers at these margin spots too (all 14 we tried, in the 160M model). What moves there is simply which word is on the page, written into a spot the model doesn't consult. That made the margin look like a small-model curiosity. So we looked somewhere harder.</p>
 
@@ -232,11 +240,11 @@ published: true
 <p>At the last word of the prompt, both prompts are identical, so no transplant there can be copying words. In three of the 7–9B families, Llama-3.1, Qwen2.5 and Gemma-2, we found a layer in the middle of the network where the last word behaves exactly like <span class="ben">Bob</span>'s margin:</p>
 <ul class="tight">
   <li>Writing the note there flips the answer in 87–99% of prompts.</li>
-  <li>Swapping in the model's own state there flips at most 0.6%<sup class="fn"><a href="#fn-15" id="fnref-15" data-note="The upper end of the 95% confidence interval is 1.2%." aria-label="footnote 15">15</a></sup>: the model does not read it.</li>
+  <li>Swapping in the model's own state there flips at most 0.6%: the model does not read it.</li>
   <li>The note transfers between the three families as well as each model's own (<i>T</i> = 0.96, in 6 of 6 directed pairs).</li>
   <li>Charlie fails: a random-weight model does worse than random rotations.</li>
 </ul>
-<p><span class="marker">So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point.</span> Each of these spots sits a layer or two before the model starts reading the last word for the answer.</p>
+<p><span class="marker">So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point.</span> </p>
 
 <div class="story"><p>In the story: <em class="name ana">Alice</em> and <em class="name ben">Bob</em> both jot the same shorthand note in the same margin, a note neither of them reads. Copy <em class="name ana">Alice</em>'s into <em class="name ben">Bob</em>'s margin in heavy marker and his answer flips. The transplant is perfect, and it still tells you nothing about how <em class="name ben">Bob</em> solves the puzzle.</p></div>
 
@@ -249,23 +257,23 @@ published: true
 <table class="checks" aria-label="Four checks at three kinds of site">
 <thead><tr>
   <th>Where</th>
-  <th>Transplant of the note works?<sup class="cite"><a href="#cna" aria-label="note a">a</a></sup></th>
-  <th>Model's own state matters?<sup class="cite"><a href="#cnb" aria-label="note b">b</a></sup></th>
-  <th>Photocopy of the whole page works?<sup class="cite"><a href="#cnc" aria-label="note c">c</a></sup></th>
-  <th>Learned, not a copied word?<sup class="cite"><a href="#cnd" aria-label="note d">d</a></sup></th>
+  <th>Transplant of the note works? <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-2">2</a>]</span></th>
+  <th>Model's own state matters? <span class="cite">[<a href="#ref-3">3</a>]</span></th>
+  <th>Photocopy of the whole page works? <span class="cite">[<a href="#ref-7">7</a>]</span></th>
+  <th>Learned, not a copied word? <span class="new-tag">new</span></th>
   <th>Reading</th>
 </tr></thead>
 <tbody>
 <tr>
-  <td class="site">Indirect object, name token<small>160M to 9B<sup class="fn"><a href="#fn-16" id="fnref-16" data-note="Name token: the second mention of the repeated name. Pythia-160M, Pythia-410M, DataDecide 150M and 1B, and the four 7–9B families." aria-label="footnote 16">16</a></sup></small></td>
+  <td class="site">Indirect object, name token<small>160M to 9B</small></td>
   <td><span class="v yes">✓ Yes <small>T 0.94–1.02</small></span></td>
   <td><span class="v yes">✓ Yes</span></td>
   <td><span class="v yes">✓ Yes <small>0.88–0.98</small></span></td>
-  <td><span class="v yes">✓ Yes <small>tested at 160M<sup class="fn"><a href="#fn-17" id="fnref-17" data-note="The random-weight check at the name token used seven Pythia-160M seeds at step 0." aria-label="footnote 17">17</a></sup></small></span></td>
+  <td><span class="v yes">✓ Yes <small>tested at 160M</small></span></td>
   <td class="verdict-used">Shared and used</td>
 </tr>
 <tr>
-  <td class="site">Grammar puzzles, margin spots<small>17 spots, 160M and 1B<sup class="fn"><a href="#fn-18" id="fnref-18" data-note="The 17 margin spots of section 3: 14 in Pythia-160M and 3 in DataDecide-1B. The random-weight check was run at the 14 in Pythia-160M." aria-label="footnote 18">18</a></sup></small></td>
+  <td class="site">Grammar puzzles, margin spots<small>17 spots, 160M and 1B</small></td>
   <td><span class="v yes">✓ Yes <small>T 0.92–1.00</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
@@ -273,7 +281,7 @@ published: true
   <td class="verdict-unread">A copied word, not read</td>
 </tr>
 <tr class="main-finding">
-  <td class="site"><span class="marker">Indirect object, last word, mid-depth</span><small>3 spots, 7–9B families<sup class="fn"><a href="#fn-19" id="fnref-19" data-note="One spot per model: Llama-3.1 layer 15 of 32, Qwen2.5 layer 18 of 28 and Gemma-2 layer 27 of 42. OLMo-3 had a candidate at layer 16, but its note missed our accuracy bar (0.74 against 0.80)." aria-label="footnote 19">19</a></sup></small></td>
+  <td class="site"><span class="marker">Indirect object, last word, mid-depth</span><small>3 spots, 7–9B families</small></td>
   <td><span class="v yes">✓ Yes <small>T 0.96</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
@@ -283,18 +291,12 @@ published: true
 </tbody>
 </table>
 </div>
-<ol class="cite-notes" type="a" aria-label="Where each check comes from">
-  <li id="cna" data-mark="a">Distributed alignment search (<a href="https://arxiv.org/abs/2303.02536">Geiger et al., 2024</a>), with a label-free alignment as in <a href="https://arxiv.org/abs/2501.06164">Model Alignment Search</a> (Grant, 2025).</li>
-  <li id="cnb" data-mark="b">The on-route / off-route test of <a href="https://arxiv.org/abs/2611.05033">Tanyel &amp; Ayvaz (2026)</a>.</li>
-  <li id="cnc" data-mark="c"><a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau &amp; Ré, 2026).</li>
-  <li id="cnd" data-mark="d"><b>New in this work:</b> the same transfer from a source with random weights.</li>
-</ol>
-<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
+<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Plato’s Key). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
 </figure>
 
 <p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. <span class="marker">It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</span></p>
 
-<p>If you have seen <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau and Ré, 2026), which carries whole hidden states between a dozen models from eight families with one rotation and one scale, the photocopy is exactly their recipe. Our results are good news for it: it is the check that wasn’t fooled. Moving just the note passes everywhere; moving the whole page passes only where the receiving model actually reads the spot. The two methods answer different questions, and they work best together: the note tells you <i>which</i> variable is shared, the photocopy tells you whether the receiving model uses it.</p>
+<p>If you have seen <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau and Ré, 2026), which carries whole hidden states between a dozen models from eight families with one rotation and one scale, the photocopy is exactly their recipe <span class="cite">[<a href="#ref-7">7</a>]</span>. Our results are good news for it: it is the check that wasn’t fooled. Moving just the note passes everywhere; moving the whole page passes only where the receiving model actually reads the spot. The two methods answer different questions, and they work best together: the note tells you <i>which</i> variable is shared, the photocopy tells you whether the receiving model uses it.</p>
 
 <h2><span class="num">6</span>Why this matters</h2>
 
@@ -313,27 +315,14 @@ published: true
 </ul>
 
 
-
-<section class="notes" aria-label="Notes"><h3>Notes</h3><ol>
-<li id="fn-1">Each test’s threshold and how its result would be read were written in a dated log before the test ran. The few changes made after a trial run are disclosed in the paper. <a class="back" href="#fnref-1" aria-label="back to text">↩</a></li>
-<li id="fn-2">“160M” means 160 million parameters, the numbers inside the model that training sets; “9B” is 9 billion. <a class="back" href="#fnref-2" aria-label="back to text">↩</a></li>
-<li id="fn-3">A random seed fixes the starting weights and the order of the training data. Seeds of one model are copies trained the same way from different random starts. Families are models from different labs. <a class="back" href="#fnref-3" aria-label="back to text">↩</a></li>
-<li id="fn-4">DAS (Geiger et al., 2024) trains a small set of directions in the model’s internal state so that swapping just those directions between two prompts swaps the model’s answer. We use 16 directions out of the model’s 768 (160M) to 4,096 (8B) dimensions. <a class="back" href="#fnref-4" aria-label="back to text">↩</a></li>
-<li id="fn-5">The rotation is the one that best lines up the two models’ 16 coordinates on the same training prompts (orthogonal Procrustes); the scale matches their typical size. No answers or interventions go into the fit. <a class="back" href="#fnref-5" aria-label="back to text">↩</a></li>
-<li id="fn-6">The term and the test come from Tanyel &amp; Ayvaz (2026): the intervention’s effect is clearly above zero, the model’s own effect is not, and the difference is. <a class="back" href="#fnref-6" aria-label="back to text">↩</a></li>
-<li id="fn-7">Released untrained (step-0) checkpoints for Pythia, fresh random initializations for the other models. An untrained model has no behavior to fit DAS to, so its “note” is the 16 main directions along which its state changes between the two prompts. <a class="back" href="#fnref-7" aria-label="back to text">↩</a></li>
-<li id="fn-8">A transplant beats the baseline when it changes more answers than 95% of fifty random rotations of the same note. <a class="back" href="#fnref-8" aria-label="back to text">↩</a></li>
-<li id="fn-9">OLMo-3 7B (AI2), Llama-3.1 8B (Meta), Qwen2.5 7B (Alibaba) and Gemma-2 9B (Google). They differ in tokenizer, width, depth and training data. The smaller rungs use Pythia (EleutherAI) and DataDecide (AI2) models, which come with several seeds. <a class="back" href="#fnref-9" aria-label="back to text">↩</a></li>
-<li id="fn-10">A directed pair is one source and one destination: A into B and B into A count separately. The interval comes from resampling those pairs. <a class="back" href="#fnref-10" aria-label="back to text">↩</a></li>
-<li id="fn-11">With one direction the note already flips 89% (160M) and 95% (1B) of answers on names it never saw; two directions give 97% in the 7–9B families. <a class="back" href="#fnref-11" aria-label="back to text">↩</a></li>
-<li id="fn-12">After matching heads across two seeds (allowing a shift of one layer), the ten most involved heads overlap by 0.43 (Jaccard index), against 0.82 between two halves of the data in one seed and 0.18 for random matching. <a class="back" href="#fnref-12" aria-label="back to text">↩</a></li>
-<li id="fn-13">Tasks from CausalGym (Arora et al., 2024) that the models can perform. Each is a two-way choice, for example a singular or plural verb. <a class="back" href="#fnref-13" aria-label="back to text">↩</a></li>
-<li id="fn-14">14 spots in seven Pythia-160M seeds and 3 in three DataDecide-1B seeds, from five and three tasks. A spot counts when it is a margin spot in at least 4 of 7 seeds (2 of 3 at 1B) and the note there works well enough to test. <a class="back" href="#fnref-14" aria-label="back to text">↩</a></li>
-<li id="fn-15">The upper end of the 95% confidence interval is 1.2%. <a class="back" href="#fnref-15" aria-label="back to text">↩</a></li>
-<li id="fn-16">Name token: the second mention of the repeated name. Pythia-160M, Pythia-410M, DataDecide 150M and 1B, and the four 7–9B families. <a class="back" href="#fnref-16" aria-label="back to text">↩</a></li>
-<li id="fn-17">The random-weight check at the name token used seven Pythia-160M seeds at step 0. <a class="back" href="#fnref-17" aria-label="back to text">↩</a></li>
-<li id="fn-18">The 17 margin spots of section 3: 14 in Pythia-160M and 3 in DataDecide-1B. The random-weight check was run at the 14 in Pythia-160M. <a class="back" href="#fnref-18" aria-label="back to text">↩</a></li>
-<li id="fn-19">One spot per model: Llama-3.1 layer 15 of 32, Qwen2.5 layer 18 of 28 and Gemma-2 layer 27 of 42. OLMo-3 had a candidate at layer 16, but its note missed our accuracy bar (0.74 against 0.80). <a class="back" href="#fnref-19" aria-label="back to text">↩</a></li>
+<section class="refs" aria-label="References"><h3>References</h3><ol>
+<li id="ref-1">Geiger, Wu, Potts, Icard &amp; Goodman (2024). Finding alignments between interpretable causal variables and distributed neural representations. <i>CLeaR</i>. <a href="https://arxiv.org/abs/2303.02536">arxiv.org</a></li>
+<li id="ref-2">Grant (2025). Model alignment search. <a href="https://arxiv.org/abs/2501.06164">arxiv.org</a></li>
+<li id="ref-3">Tanyel &amp; Ayvaz (2026). Whose effect is it? How objectives inflate learned subspace interventions. <a href="https://arxiv.org/abs/2611.05033">arxiv.org</a></li>
+<li id="ref-4">Wang, Variengien, Conmy, Shlegeris &amp; Steinhardt (2023). Interpretability in the wild: a circuit for indirect object identification in GPT-2 small. <i>ICLR</i>. <a href="https://arxiv.org/abs/2211.00593">arxiv.org</a></li>
+<li id="ref-5">Makelov, Lange &amp; Nanda (2024). Is this the subspace you are looking for? An interpretability illusion for subspace activation patching. <i>ICLR</i>. <a href="https://arxiv.org/abs/2311.17030">arxiv.org</a></li>
+<li id="ref-6">Arora, Jurafsky &amp; Potts (2024). CausalGym: benchmarking causal interpretability methods on linguistic tasks. <i>ACL</i>. <a href="https://arxiv.org/abs/2402.12560">arxiv.org</a></li>
+<li id="ref-7">Cheng, Liu, Yau &amp; Ré (2026). Plato’s Key. Hazy Research blog. <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key">hazyresearch.stanford.edu</a></li>
 </ol></section>
 <p class="share"><a class="icon" href="https://x.com/intent/post?text=Sharing%20a%20variable%20is%20not%20using%20it&amp;url=https%3A%2F%2Fshengjie-xu.com%2Fblog%2Fsharing-a-variable-is-not-using-it%2F" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="icon" href="https://shengjie-xu.com/feed.xml" aria-label="Subscribe via RSS" title="Subscribe via RSS"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"/></svg></a></p>
 
@@ -343,14 +332,14 @@ published: true
 <script>
 (function () {
   const rows = [
-    ["Seeds of one model", "Pythia-160M, 7 seeds", 42, 0.94, 0.88, 0.97],
-    ["Initialization vs data order", "PolyPythias runs", 72, 0.98, 0.96, 1.00],
-    ["Different sizes", "Pythia 160M ↔ 410M", 98, 0.97, 0.92, 1.00],
-    ["Different families and corpora", "Pythia ↔ OLMo-style 150M", 168, 0.96, 0.95, 0.98],
-    ["Seeds at 1B", "OLMo-style 1B, 3 seeds", 6, 0.99, 0.92, 1.01],
+    ["Seeds of one model", "160M, 7 seeds", 42, 0.94, 0.88, 0.97],
+    ["Initialization vs data order", "runs that differ in one of the two", 72, 0.98, 0.96, 1.00],
+    ["Different sizes", "160M ↔ 410M", 98, 0.97, 0.92, 1.00],
+    ["Different families and corpora", "two 150M families, four corpora", 168, 0.96, 0.95, 0.98],
+    ["Seeds at 1B", "3 seeds", 6, 0.99, 0.92, 1.01],
     ["1B ↔ 150M", "across size and corpus", 18, 0.97, 0.80, 1.07],
     ["Four 7–9B families", "OLMo-3, Llama-3.1, Qwen2.5, Gemma-2", 12, 0.96, 0.91, 1.00],
-    ["Shared pretraining, 7B", "OLMo-3 midtraining runs", 6, 1.02, 0.87, 1.16],
+    ["Shared pretraining, 7B", "one checkpoint, different midtraining", 6, 1.02, 0.87, 1.16],
   ];
   const svg = document.querySelector("#ladder svg");
   const ns = "http://www.w3.org/2000/svg";
@@ -407,16 +396,10 @@ published: true
 
 <script>
 (function () {
-  const tip = document.getElementById("tip");
-  document.querySelectorAll("sup.fn a").forEach(a => {
-    const show = () => { tip.textContent = a.dataset.note; tip.style.display = "block";
-      const r = a.getBoundingClientRect();
-      tip.style.left = Math.max(8, Math.min(r.left - 20, innerWidth - tip.offsetWidth - 8)) + "px";
-      tip.style.top = (r.bottom + 8) + "px"; };
-    const hide = () => { tip.style.display = "none"; };
-    a.addEventListener("mouseenter", show); a.addEventListener("focus", show);
-    a.addEventListener("mouseleave", hide); a.addEventListener("blur", hide);
-  });
+  document.querySelectorAll("sup.snm a").forEach(a => a.addEventListener("click", e => {
+    if (matchMedia("(min-width: 1320px)").matches) { e.preventDefault(); return; }
+    e.preventDefault(); document.getElementById("sn-" + a.dataset.sn).classList.toggle("open");
+  }));
 })();
 </script>
 </div>
