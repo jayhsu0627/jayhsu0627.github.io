@@ -38,6 +38,7 @@ published: true
   .story-post a { color: var(--blue); }
   .story-post em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
   .story-post .ana { color: var(--blue); } .story-post .ben { color: var(--warm); }
+  .story-post .charlie { color: #6b46c1; }
   .story-post .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
   .story-post .story p:last-child { margin-bottom: 0; }
   .story-post .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
@@ -100,6 +101,7 @@ published: true
   }
   .story-post span.cite { font: 12.5px/1 var(--sans); color: var(--mute); white-space: nowrap; }
   .story-post span.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .th-charlie { display: block; font-weight: 400; }
   .story-post .new-tag { display: inline-block; font: 700 10px/1.4 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #8a6d00; background: #fff2b3; border-radius: 4px; padding: 0 5px; margin-left: 3px; vertical-align: 2px; }
   .story-post sup.snm { font: 600 10.5px/1 var(--sans); margin-left: 1px; }
   .story-post sup.snm a { color: var(--warm); text-decoration: none; }
@@ -153,7 +155,7 @@ published: true
 
 <p>How would you catch this? Not with more transplants: they work in the margin too. You have to ask <em class="name ben">Bob</em>’s own page. Take his scratch paper from the other version of the puzzle and swap in just that spot. If his answer doesn’t move, that spot was never part of how he works.</p>
 
-<p>One more trick. Try the transplant from <em class="name">Charlie</em>, a toddler who copies the puzzle’s words but can’t read a story. If Charlie’s “note” works as well as <em class="name ana">Alice</em>’s, what you moved was just the words on the page, not anything <em class="name ana">Alice</em> worked out.</p>
+<p>One more trick. Try the transplant from <em class="name charlie">Charlie</em>, a toddler who copies the puzzle’s words but can’t read a story. If <em class="name charlie">Charlie</em>’s “note” works as well as <em class="name ana">Alice</em>’s, what you moved was just the words on the page, not anything <em class="name ana">Alice</em> worked out.</p>
 
 <p>This essay is that story, with real language models in place of the students.</p>
 
@@ -167,7 +169,7 @@ published: true
 <tr><td>The margin</td><td>An <i>off-route</i> location <span class="cite">[<a href="#ref-3">3</a>]</span>: writing there changes the answer, the model's own state there does not</td></tr>
 <tr><td>Bob's own page</td><td>Swapping in the receiving model's own state from the other prompt</td></tr>
 <tr><td>Photocopying Alice's whole page</td><td>Whole-state transfer: map the entire state, not just the subspace</td></tr>
-<tr><td>Charlie, the toddler</td><td>The same architecture with random weights</td></tr>
+<tr><td><em class="name charlie">Charlie</em>, the toddler</td><td>The same architecture with random weights</td></tr>
 </tbody>
 </table>
 
@@ -223,7 +225,7 @@ published: true
 </figure>
 
 <p>What moves is small and abstract. It isn't the names: it's a <b>pointer</b><sup class="snm"><a href="#sn-1" data-sn="1" aria-label="side note 1">1</a></sup><span class="sn" id="sn-1"><b>1</b> One direction is already enough in the smaller models; the large ones use two.</span>, one or two directions saying “the repeated name is the first one” or “the second one”. Transplant a note from a prompt with completely different names and it still flips the answer.</p>
-<p>Two controls show the note is learned, not just copied from the page. Charlie's test fails: a model with random weights transfers nothing at this spot.<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> Checked in the 160M models.</span> And the note also moves at the last word of the prompt, where both prompts read “gave a drink to” and there are no different words to copy.</p>
+<p>Two controls show the note is learned, not just copied from the page. <em class="name charlie">Charlie</em>'s test fails: a model with random weights transfers nothing at this spot.<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> Checked in the 160M models.</span> And the note also moves at the last word of the prompt, where both prompts read “gave a drink to” and there are no different words to copy.</p>
 
 <div class="aside"><b>Alice and Bob are not identical, though.</b> The parts of each model that build the note (its attention heads) overlap only partly between two training runs, and the layer where the note is clearest varies. They share the note, not every step of how they write it.</div>
 
@@ -233,7 +235,7 @@ published: true
 
 <p>On 26 grammar puzzles <span class="cite">[<a href="#ref-6">6</a>]</span> (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots<sup class="snm"><a href="#sn-3" data-sn="3" aria-label="side note 3">3</a></sup><span class="sn" id="sn-3"><b>3</b> What Tanyel &amp; Ayvaz call off-route cells: the patch has an effect there, the model’s own state does not.</span>: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model.<sup class="snm"><a href="#sn-4" data-sn="4" aria-label="side note 4">4</a></sup><span class="sn" id="sn-4"><b>4</b> 14 in the 160M models and 3 in the 1B models. Most margin spots are too weak to test.</span> <span class="marker"><b>The transplant worked at all 17</b></span>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
 
-<p>Then Charlie's test: a random-weight model transfers at these margin spots too (all 14 we tried, in the 160M model). What moves there is simply which word is on the page, written into a spot the model doesn't consult. That made the margin look like a small-model curiosity. So we looked somewhere harder.</p>
+<p>Then <em class="name charlie">Charlie</em>'s test: a random-weight model transfers at these margin spots too (all 14 we tried, in the 160M model). What moves there is simply which word is on the page, written into a spot the model doesn't consult. That made the margin look like a small-model curiosity. So we looked somewhere harder.</p>
 
 <h2><span class="num">4</span>The surprise: a learned note, in a margin, in large models</h2>
 
@@ -242,7 +244,7 @@ published: true
   <li>Writing the note there flips the answer in 87–99% of prompts.</li>
   <li>Swapping in the model's own state there flips at most 0.6%: the model does not read it.</li>
   <li>The note transfers between the three families as well as each model's own (<i>T</i> = 0.96, in 6 of 6 directed pairs).</li>
-  <li>Charlie fails: a random-weight model does worse than random rotations.</li>
+  <li><em class="name charlie">Charlie</em> fails: a random-weight model does worse than random rotations.</li>
 </ul>
 <p><span class="marker">So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point.</span> </p>
 
@@ -260,7 +262,7 @@ published: true
   <th>Transplant of the note works? <span class="cite">[<a href="#ref-1">1</a>, <a href="#ref-2">2</a>]</span></th>
   <th>Model's own state matters? <span class="cite">[<a href="#ref-3">3</a>]</span></th>
   <th>Photocopy of the whole page works? <span class="cite">[<a href="#ref-7">7</a>]</span></th>
-  <th>Learned, not a copied word? <span class="new-tag">new</span></th>
+  <th>Learned, not a copied word? <span class="th-charlie">(<em class="name charlie">Charlie</em>)</span> <span class="new-tag">new</span></th>
   <th>Reading</th>
 </tr></thead>
 <tbody>
@@ -277,7 +279,7 @@ published: true
   <td><span class="v yes">✓ Yes <small>T 0.92–1.00</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
-  <td><span class="v no">✗ No <small>Charlie’s note works</small></span></td>
+  <td><span class="v no">✗ No <small><em class="name charlie">Charlie</em>’s note works</small></span></td>
   <td class="verdict-unread">A copied word, not read</td>
 </tr>
 <tr class="main-finding">
@@ -291,7 +293,7 @@ published: true
 </tbody>
 </table>
 </div>
-<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Plato’s Key). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
+<figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Plato’s Key). “Learned” asks <em class="name charlie">Charlie</em>, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
 </figure>
 
 <p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. <span class="marker">It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</span></p>
