@@ -8,6 +8,7 @@ author: "Shengjie Xu"
 authors: "<strong>Shengjie Xu</strong>"
 venue: "Personal Blog"
 excerpt: "Separately trained language models carry the same internal variable, and you can move it from one model into another. But the move also works where the receiving model never looks. A story about two students and a margin, and three checks that tell the cases apart."
+thumb: /images/blog/sharing-variable-teaser-tn.jpg
 published: true
 ---
 {% raw %}
@@ -50,6 +51,8 @@ published: true
   .story-post .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
   .story-post .frac span:last-child { padding: 2px 6px 0; }
   .story-post figure { margin: 28px 0 32px; }
+  .story-post figure.teaser { margin: 0 0 36px; }
+  .story-post figure.teaser img { width: 100%; height: auto; display: block; border-radius: 10px; }
   .story-post figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
   .story-post figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
   .story-post figcaption b { color: var(--ink); }
@@ -100,6 +103,11 @@ published: true
   <p class="byline">Shengjie Xu</p>
   <p class="status">Draft write-up. Every test was written down before it was run. Not yet peer reviewed.</p>
 </header>
+
+<figure class="teaser">
+  <img src="/images/blog/sharing-variable-teaser.jpg" width="1376" height="768" alt="Illustration: two students, Alice in a striped sweater and Bob in a yellow beanie, share a puzzle book at a desk. Each has their own scratch paper; Bob's has 'margin' and 'swap?' scribbled in the corner.">
+  <figcaption>Alice and Bob, each with their own scratch paper. (Illustration made with Gemini.)</figcaption>
+</figure>
 
 <h2>Two students and a margin</h2>
 
@@ -254,6 +262,8 @@ published: true
 </figure>
 
 <p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</p>
+
+<p>If you have seen <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau and Ré, 2026), which carries whole hidden states between a dozen models from eight families with one rotation and one scale, the photocopy is exactly their recipe. Our results are good news for it: it is the check that wasn’t fooled. Moving just the note passes everywhere; moving the whole page passes only where the receiving model actually reads the spot. The two methods answer different questions, and they work best together: the note tells you <i>which</i> variable is shared, the photocopy tells you whether the receiving model uses it.</p>
 
 <h2><span class="num">6</span>Why this matters</h2>
 
