@@ -87,10 +87,11 @@ published: true
   .story-post .verdict-used { color: var(--good); } .story-post .verdict-unread { color: var(--warm); }
   .story-post sup.cite { font: 600 11px/1 var(--sans); margin-left: 2px; }
   .story-post sup.cite a { color: var(--blue); text-decoration: none; }
-  .story-post .checks tr.main-finding td { border-top: 2px dashed var(--warm); border-bottom: 2px dashed var(--warm); background: #fffaf6; }
-  .story-post .checks tr.main-finding td:first-child { border-left: 2px dashed var(--warm); border-radius: 10px 0 0 10px; }
-  .story-post .checks tr.main-finding td:last-child { border-right: 2px dashed var(--warm); border-radius: 0 10px 10px 0; }
-  .story-post .mf-tag { display: block; width: max-content; font: 600 11px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--warm); margin-bottom: 3px; }
+  .story-post .marker { background:
+      linear-gradient(104deg, rgba(255,226,79,0) 0.9%, rgba(255,226,79,.85) 2.4%, rgba(255,224,77,.55) 5.8%, rgba(255,224,77,.4) 93%, rgba(255,222,70,.75) 96%, rgba(255,226,79,0) 98%),
+      linear-gradient(183deg, rgba(255,226,79,0) 0%, rgba(255,226,79,.3) 7.9%, rgba(255,226,79,0) 15%);
+    padding: .08em .35em; margin: 0 -.2em; border-radius: 7px 3px 8px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .story-post .mf-tag { display: block; width: max-content; font: 600 11px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); margin-bottom: 3px; }
   .story-post ol.cite-notes { font: 12.5px/1.5 var(--sans); color: var(--ink2); margin: 10px 0 0; padding-left: 20px; }
   .story-post ol.cite-notes li { margin-bottom: 3px; }
   .story-post ol.cite-notes a { color: var(--blue); }
@@ -214,7 +215,7 @@ published: true
 
 <p>Now the margin. A learned subspace intervention can change a model's answer from a location the model itself never reads. This is a known warning for one model at a time. We asked whether it carries over to transplants <i>between</i> models.</p>
 
-<p>On 26 grammar puzzles (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model. <b>The transplant worked at all 17</b>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
+<p>On 26 grammar puzzles (subject–verb agreement, garden-path sentences, and others) we scanned every word and layer for margin spots: places where writing the note flips the answer while swapping in the model's own state there does nothing. We found 17 that we could test, in a 160M model and a 1B model. <span class="marker"><b>The transplant worked at all 17</b></span>, between random seeds and between the two model families, just as strongly as at spots the models do read.</p>
 
 <p>Then Charlie's test: a random-weight model transfers at these margin spots too (all 14 we tried, in the 160M model). What moves there is simply which word is on the page, written into a spot the model doesn't consult. That made the margin look like a small-model curiosity. So we looked somewhere harder.</p>
 
@@ -227,7 +228,7 @@ published: true
   <li>The note transfers between the three families as well as each model's own (<i>T</i> = 0.96, in 6 of 6 directed pairs).</li>
   <li>Charlie fails: a random-weight model does worse than random rotations.</li>
 </ul>
-<p>So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point. Each of these spots sits a layer or two before the model starts reading the last word for the answer.</p>
+<p><span class="marker">So this is not a copied word. It's something these separately trained models learned, store in the same format, and don't use at that point.</span> Each of these spots sits a layer or two before the model starts reading the last word for the answer.</p>
 
 <div class="story"><p>In the story: <em class="name ana">Alice</em> and <em class="name ben">Bob</em> both jot the same shorthand note in the same margin, a note neither of them reads. Copy <em class="name ana">Alice</em>'s into <em class="name ben">Bob</em>'s margin in heavy marker and his answer flips. The transplant is perfect, and it still tells you nothing about how <em class="name ben">Bob</em> solves the puzzle.</p></div>
 
@@ -264,12 +265,12 @@ published: true
   <td class="verdict-unread">A copied word, not read</td>
 </tr>
 <tr class="main-finding">
-  <td class="site">Indirect object, last word, mid-depth<small>3 spots, 7–9B families</small></td>
+  <td class="site"><span class="marker">Indirect object, last word, mid-depth</span><small>3 spots, 7–9B families</small></td>
   <td><span class="v yes">✓ Yes <small>T 0.96</small></span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v no">✗ No</span></td>
   <td><span class="v yes">✓ Yes</span></td>
-  <td class="verdict-unread"><span class="mf-tag">our main finding</span>Learned and shared, not read</td>
+  <td class="verdict-unread"><span class="mf-tag">our main finding</span><span class="marker">Learned and shared, not read</span></td>
 </tr>
 </tbody>
 </table>
@@ -283,7 +284,7 @@ published: true
 <figcaption><b>The transplant passes everywhere; the other three questions don't.</b> “Model's own state matters” swaps in the receiving model's own state from the other prompt. “Photocopy” maps the entire state at that spot from one model to the other, with no subspace (the recipe of Cheng et al., 2026). “Learned” asks Charlie, the same architecture with random weights: if his note transfers too (all 14 grammar spots tried), what moved is just which word is on the page. Numbers are medians over model pairs.</figcaption>
 </figure>
 
-<p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</p>
+<p>The photocopy is the interesting one. Mapping a model's <i>entire</i> state across, rather than just the note, works wherever the receiving model reads the spot and fails at every margin spot we tested. <span class="marker">It's cheap, needs no labels, and turns out to be honest about use in a way the note transplant is not.</span></p>
 
 <p>If you have seen <a href="https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key"><i>Plato’s Key</i></a> (Cheng, Liu, Yau and Ré, 2026), which carries whole hidden states between a dozen models from eight families with one rotation and one scale, the photocopy is exactly their recipe. Our results are good news for it: it is the check that wasn’t fooled. Moving just the note passes everywhere; moving the whole page passes only where the receiving model actually reads the spot. The two methods answer different questions, and they work best together: the note tells you <i>which</i> variable is shared, the photocopy tells you whether the receiving model uses it.</p>
 
