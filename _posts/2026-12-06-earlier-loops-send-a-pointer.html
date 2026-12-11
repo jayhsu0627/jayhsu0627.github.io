@@ -1,0 +1,1207 @@
+---
+layout: blog_layout
+title: "Earlier loops send a pointer, the last loop reads the values"
+date: 2026-12-06 06:00:00 +00:00
+permalink: /blog/earlier-loops-send-a-pointer/
+categories: blog
+author: "Shengjie Xu"
+excerpt: "A looped language model runs the same layers three times. Swapping states between questions shows that earlier loops send a pointer and the last loop reads the values, and that a top-scoring lens recomputes rather than reads."
+og_image: /images/blog/loop/loop_banner_v2.jpg
+hidden: true
+sitemap: false
+noindex: true
+published: true
+---
+{% raw %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #ffffff; --card: #ffffff; --ink: #1d1d1b; --ink2: #55544f; --mute: #8b8a84; --grid: #e6e5df; --rule: #d9d7cf;
+    --blue: #2563a8; --blue-soft: #e8eff8; --warm: #c2571a; --warm-soft: #fbeee6;
+    --good: #1a7f4b; --good-soft: #e5f3eb; --bad: #b42318; --bad-soft: #fbe9e7;
+    --serif: 'Source Serif 4', Georgia, serif; --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'DM Mono', ui-monospace, Menlo, monospace;
+  }
+  .story-post * { box-sizing: border-box; }
+  .story-post { background: var(--paper); }
+  .story-post { margin: 0; color: var(--ink); font: 18px/1.65 var(--serif); }
+  .story-post main { max-width: 720px; margin: 0 auto; padding: 56px 22px 96px; }
+  .story-post header.hero { text-align: center; margin-bottom: 40px; }
+  .story-post .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); }
+  .story-post h1 { font: 700 40px/1.15 var(--sans); margin: 10px 0 14px; letter-spacing: -0.01em; }
+  .story-post .dek { font: 400 19px/1.55 var(--sans); color: var(--ink2); max-width: 600px; margin: 0 auto; }
+  .story-post .byline { font: 600 15px/1.4 var(--sans); color: var(--ink); margin: 18px 0 0; }
+  .story-post .status.status2 { margin-top: 2px; }
+  .story-post .status { font: 13px/1.5 var(--sans); color: var(--mute); margin-top: 18px; }
+  .story-post h2 { font: 700 26px/1.25 var(--sans); margin: 56px 0 12px; }
+  .story-post h2 .num { color: var(--mute); font-weight: 500; margin-right: 8px; }
+  .story-post h3 { font: 600 18px/1.35 var(--sans); margin: 28px 0 6px; }
+  .story-post p { margin: 0 0 16px; }
+  .story-post a { color: var(--blue); }
+  .story-post em.name { font-style: normal; font-weight: 600; font-family: var(--sans); }
+  .story-post .ana { color: var(--blue); } .story-post .ben { color: var(--warm); }
+  .story-post .charlie { color: #6b46c1; }
+  .story-post .story { border-left: 3px solid var(--warm); padding: 2px 0 2px 20px; margin: 24px 0; }
+  .story-post .story p:last-child { margin-bottom: 0; }
+  .story-post .aside { font: 15px/1.6 var(--sans); color: var(--ink2); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 18px; margin: 20px 0; }
+  .story-post .aside b { color: var(--ink); }
+  .story-post table.map { width: 100%; border-collapse: collapse; font: 15px/1.5 var(--sans); margin: 8px 0 4px; }
+  .story-post table.map th, .story-post table.map td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  .story-post table.map th { font-weight: 600; color: var(--ink2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--rule); }
+  .story-post table.map td:first-child { white-space: nowrap; font-weight: 600; }
+  .story-post .eq { font: 20px/1.4 var(--sans); text-align: center; margin: 22px 0; color: var(--ink); }
+  .story-post .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 6px; font-size: 16px; }
+  .story-post .frac span:first-child { border-bottom: 1.5px solid var(--ink); padding: 0 6px 2px; }
+  .story-post .frac span:last-child { padding: 2px 6px 0; }
+  .story-post figure { margin: 28px 0 32px; }
+  .story-post figure.teaser { margin: 28px 0 32px; text-align: center; }
+  .story-post figure.teaser img { width: 70%; height: auto; display: block; margin: 0 auto; border-radius: 10px; }
+  @media (max-width: 560px) { .story-post figure.teaser img { width: 100%; } }
+  .story-post figure svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .story-post figcaption { font: 14px/1.55 var(--sans); color: var(--ink2); margin-top: 10px; }
+  .story-post figcaption b { color: var(--ink); }
+  .story-post .svg-ink { fill: var(--ink); } .story-post .svg-ink2 { fill: var(--ink2); } .story-post .svg-mute { fill: var(--mute); }
+  .story-post .svg-grid { stroke: var(--grid); } .story-post .svg-rule { stroke: var(--rule); }
+  .story-post .svg-blue { fill: var(--blue); } .story-post .svg-blue-s { stroke: var(--blue); } .story-post .svg-bluesoft { fill: var(--blue-soft); }
+  .story-post .svg-warm { fill: var(--warm); } .story-post .svg-warm-s { stroke: var(--warm); } .story-post .svg-warmsoft { fill: var(--warm-soft); }
+  .story-post .svg-card { fill: var(--card); } .story-post .svg-paper { stroke: var(--paper); }
+  .story-post .hit { fill: transparent; cursor: default; }
+  .story-post .tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--ink); color: var(--paper);
+         font: 13px/1.45 var(--sans); padding: 6px 9px; border-radius: 5px; max-width: 300px; }
+  .story-post details { font: 14px/1.5 var(--sans); color: var(--ink2); margin-top: 8px; }
+  .story-post details summary { cursor: pointer; }
+  .story-post details table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  .story-post details td, .story-post details th { padding: 4px 8px; border-bottom: 1px solid var(--grid); text-align: left; font-variant-numeric: tabular-nums; }
+  .story-post .checks { width: 100%; border-collapse: separate; border-spacing: 0; font: 14.5px/1.4 var(--sans); }
+  .story-post .checks th { font-weight: 600; font-size: 12.5px; color: var(--ink2); text-align: center; padding: 0 6px 10px; vertical-align: bottom; }
+  .story-post .checks th:first-child { text-align: left; }
+  .story-post .checks td { padding: 10px 6px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
+  .story-post .checks td:first-child { text-align: left; }
+  .story-post .checks td:last-child { text-align: left; font-weight: 600; }
+  .story-post .site { font-weight: 600; } .story-post .site small { display: block; font-weight: 400; color: var(--mute); font-size: 12.5px; }
+  .story-post .v { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+  .story-post .v small { font-weight: 400; opacity: .85; }
+  .story-post .v.yes { background: var(--good-soft); color: var(--good); }
+  .story-post .v.no { background: var(--bad-soft); color: var(--bad); }
+  .story-post .v.warn { background: var(--warm-soft); color: var(--warm); }
+  .story-post .v.neutral { background: var(--grid); color: var(--ink2); }
+  .story-post figure.wide { width: min(940px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+  .story-post .checks td:first-child { min-width: 190px; }
+  .story-post .verdict-used { color: var(--good); } .story-post .verdict-unread { color: var(--warm); }
+  .story-post sup.cite { font: 600 11px/1 var(--sans); margin-left: 2px; }
+  .story-post sup.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .marker { background:
+      linear-gradient(104deg, rgba(255,226,79,0) 0.9%, rgba(255,226,79,.85) 2.4%, rgba(255,224,77,.55) 5.8%, rgba(255,224,77,.4) 93%, rgba(255,222,70,.75) 96%, rgba(255,226,79,0) 98%),
+      linear-gradient(183deg, rgba(255,226,79,0) 0%, rgba(255,226,79,.3) 7.9%, rgba(255,226,79,0) 15%);
+    padding: .08em .35em; margin: 0 -.2em; border-radius: 7px 3px 8px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .story-post .mf-tag { display: block; width: max-content; font: 600 11px/1.4 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); margin-bottom: 3px; }
+  .story-post ol.cite-notes { font: 12.5px/1.5 var(--sans); color: var(--ink2); margin: 10px 0 0; padding-left: 20px; }
+  .story-post ol.cite-notes li { margin-bottom: 3px; }
+  .story-post ol.cite-notes a { color: var(--blue); }
+  @media (min-width: 1480px) {
+    .story-post figure.wide ol.cite-notes { position: absolute; top: 0; left: calc(100% + 28px); width: 210px; margin: 0; padding-left: 18px; border-left: 1px solid var(--rule); }
+  }
+  .story-post span.cite { font: 12.5px/1 var(--sans); color: var(--mute); white-space: nowrap; }
+  .story-post span.cite a { color: var(--blue); text-decoration: none; }
+  .story-post .th-charlie { display: block; font-weight: 400; }
+  .story-post .new-tag { display: inline-block; font: 700 10px/1.4 var(--sans); letter-spacing: .05em; text-transform: uppercase; color: #8a6d00; background: #fff2b3; border-radius: 4px; padding: 0 5px; margin-left: 3px; vertical-align: 2px; }
+  .story-post sup.snm { font: 600 10.5px/1 var(--sans); margin-left: 1px; }
+  .story-post sup.snm a { color: var(--warm); text-decoration: none; }
+  .story-post .sn { display: none; font: 13px/1.5 var(--sans); color: var(--ink2); }
+  .story-post .sn b { color: var(--warm); margin-right: 3px; }
+  .story-post .sn.open { display: block; margin: 6px 0 10px; padding: 8px 12px; background: #faf8f3; border-radius: 6px; }
+  @media (min-width: 1320px) {
+    .story-post .sn, .story-post .sn.open { display: block; float: right; clear: right; width: 210px; margin: 2px -250px 10px 0; padding: 0 0 0 12px; background: none; border-left: 2px solid var(--warm-soft); border-radius: 0; }
+  }
+  .story-post section.refs { margin-top: 48px; font: 13px/1.55 var(--sans); color: var(--ink2); }
+  .story-post section.refs h3 { font-size: 15px; margin: 0 0 8px; }
+  .story-post section.refs ol { padding-left: 22px; margin: 0; }
+  .story-post section.refs li { margin-bottom: 6px; }
+  .story-post section.refs a { color: var(--blue); }
+  .story-post .scroll { overflow-x: auto; }
+  .story-post .share { display: flex; gap: 10px; margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--rule); }
+  .story-post .share a.icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink2); border: 1px solid var(--rule); }
+  .story-post .share a.icon:hover, .story-post .share a.icon:focus { color: var(--ink); background: var(--grid); }
+  .story-post ul.tight { margin: 0 0 16px; padding-left: 22px; } .story-post ul.tight li { margin-bottom: 6px; }
+  .story-post .unused-footer { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font: 14px/1.6 var(--sans); color: var(--mute); }
+  @media (max-width: 560px) { .story-post { font-size: 17px; } .story-post h1 { font-size: 31px; } .story-post h2 { font-size: 22px; } .story-post .checks { font-size: 13px; } }
+  .story-post figure.teaser video { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule); }
+  .story-post figure.arch svg { max-width: 640px; margin: 0 auto; }
+  .story-post figure.banner { margin: 28px 0 32px; }
+  .story-post figure.banner img { width: 100%; height: auto; display: block; border-radius: 10px; }
+  .story-post figure.banner figcaption { text-align: center; }
+
+  .story-post /* interactive panels (merged from the explorer page) */
+  .ix { --soft: #f6f5f1; --purple: #6b46c1; --purple-soft: #efeafa; --p1: #b771cf; --p2: #7890e6; --p3: #38affd; }
+  .story-post .ix * { box-sizing: border-box; }
+  .story-post .ix code, .story-post .ix .mono { font-family: var(--mono); font-size: .86em; }
+
+
+  .story-post /* figures and controls */
+  .ix .panel { border: 1px solid var(--rule); border-radius: 12px; padding: 16px; background: var(--paper); }
+  .story-post .ix .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; margin: 0 8px 8px 0; vertical-align: middle; }
+  .story-post .ix .seg button { font: 500 13.5px/1 var(--sans); padding: 8px 12px; border: 0; background: #fff; color: var(--ink2); cursor: pointer; border-right: 1px solid var(--rule); }
+  .story-post .ix .seg button:last-child { border-right: 0; }
+  .story-post .ix .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .story-post .ix button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .story-post .ix .ctl-label { font: 600 11.5px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--mute); margin: 2px 0 6px; }
+
+  .story-post /* explorer */
+  .ix .lab { display: grid; grid-template-columns: 214px 1fr; gap: 18px; }
+  @media (max-width: 860px) { .story-post .ix .lab { grid-template-columns: 1fr; } }
+  .story-post .ix .exps .grp { margin-bottom: 12px; }
+  .story-post .ix .exps button.exp { display: block; width: 100%; text-align: left; font: 500 14px/1.3 var(--sans); padding: 7px 10px; margin: 0 0 4px; border: 1px solid var(--grid); border-radius: 7px; background: #fff; color: var(--ink); cursor: pointer; }
+  .story-post .ix .exps button.exp small { display: block; font-weight: 400; font-size: 12px; color: var(--mute); margin-top: 2px; }
+  .story-post .ix .exps button.exp:hover { border-color: var(--rule); background: var(--soft); }
+  .story-post .ix .exps button.exp[aria-pressed="true"] { border-color: var(--ink); background: var(--soft); box-shadow: inset 3px 0 0 var(--ink); }
+  @media (max-width: 860px) { .story-post .ix .exps { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } .story-post .ix .exps .grp { margin-bottom: 6px; } }
+  .story-post .ix .prompts { font: 13.5px/1.5 var(--sans); color: var(--ink2); margin-bottom: 6px; }
+  .story-post .ix .prompts div { margin-bottom: 4px; }
+  .story-post .ix .prompts b { font-weight: 600; }
+  .story-post .ix .prompts .host b { color: var(--blue); } .story-post .ix .prompts .src b { color: var(--warm); }
+  .story-post .ix svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+  .story-post .ix .svgwrap { overflow-x: auto; }
+  @media (max-width: 620px) { .story-post .ix .svgwrap svg { min-width: 600px; } }
+  .story-post .ix .out { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--grid); font: 14px/1.5 var(--sans); }
+  @media (max-width: 620px) { .story-post .ix .out { grid-template-columns: 1fr; } }
+  .story-post .ix .out .h { font: 600 11.5px/1.3 var(--sans); letter-spacing: .07em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+  .story-post .ix .tok { display: grid; grid-template-columns: 74px 1fr 46px; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .story-post .ix .tok .t { font-family: var(--mono); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .story-post .ix .tok .bar { height: 12px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+  .story-post .ix .tok .bar i { display: block; height: 100%; border-radius: 3px; }
+  .story-post .ix .tok .v { font-variant-numeric: tabular-nums; color: var(--ink2); text-align: right; font-size: 13px; }
+  .story-post .ix .stat .big { font: 700 32px/1.05 var(--sans); }
+  .story-post .ix .stat .unit { font-weight: 500; color: var(--ink); }
+  .story-post .ix .stat .detail { color: var(--ink2); font-size: 13.5px; margin-top: 3px; }
+  .story-post .ix .says { font-family: var(--sans); margin-top: 10px; padding: 9px 12px; background: var(--soft); border-radius: 7px; color: var(--ink); font-size: 14.5px; }
+  .story-post .ix .noex { color: var(--mute); font-size: 13.5px; }
+
+  .story-post /* chips (panel 2) */
+  .ix .chips { font: 14px/1.4 var(--sans); display: flex; flex-wrap: wrap; gap: 6px 6px; align-items: center; margin: 4px 0 12px; }
+  .story-post .ix .chips button, .story-post .ix .chips .qwrap { font: 14px/1.3 var(--sans); }
+  .story-post .ix .chips button { border: 1px solid var(--rule); background: #fff; padding: 5px 8px; border-radius: 6px; cursor: pointer; color: var(--ink); }
+  .story-post .ix .chips button.m { font-family: var(--mono); font-size: 12.5px; }
+  .story-post .ix .chips button.on { background: var(--warm-soft); border-color: var(--warm); color: var(--warm); }
+  .story-post .ix .chips .qwrap { display: inline-flex; gap: 0; border: 1px dashed var(--rule); border-radius: 8px; padding: 2px; }
+  .story-post .ix .chips .qwrap button { border-color: transparent; }
+  .story-post .ix .chips .qwrap button.on { border-color: var(--warm); }
+  .story-post .ix .chips .qwrap button.name { text-decoration: underline dotted; text-underline-offset: 3px; }
+  .story-post .ix .hbar { display: grid; grid-template-columns: 82px 1fr 120px; gap: 10px; align-items: center; font: 14px/1.4 var(--sans); margin: 6px 0; }
+  .story-post .ix .hbar .track { height: 18px; background: var(--grid); border-radius: 4px; position: relative; overflow: hidden; }
+  .story-post .ix .hbar .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transition: width .35s ease; }
+  .story-post .ix .hbar .track s { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55; transition: left .35s ease; }
+  .story-post .ix .hbar .num { font-variant-numeric: tabular-nums; color: var(--ink2); font-size: 13.5px; }
+  .story-post .ix .hbar .num b { color: var(--ink); font-size: 15px; }
+  .story-post .ix .legend { font: 13px/1.5 var(--sans); color: var(--ink2); display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+  .story-post .ix .legend span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 3px solid currentColor; vertical-align: middle; margin-right: 6px; }
+  .story-post .ix .legend span.dash::before { border-top-style: dashed; }
+  .story-post .ix .legend span.ctl::before { border-top-width: 1.5px; }
+
+  .story-post /* panel 3 */
+  .ix .sub { display: grid; grid-template-columns: 300px 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 700px) { .story-post .ix .sub { grid-template-columns: 1fr; } }
+  .story-post .ix canvas { width: 100%; max-width: 300px; height: auto; display: block; image-rendering: pixelated; border-radius: 4px; }
+  .story-post .ix .gridcap { font: 12.5px/1.45 var(--sans); color: var(--mute); margin-top: 6px; max-width: 300px; }
+
+  .story-post /* panel 4 */
+  .ix input[type=range] { width: 100%; accent-color: var(--ink); }
+  .story-post .ix .readout { font: 14.5px/1.55 var(--sans); color: var(--ink2); margin-top: 4px; min-height: 46px; }
+  .story-post .ix .readout b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .story-post /* panel 5 */
+  .ix .lensrow { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--grid); font: 14px/1.45 var(--sans); }
+  .story-post .ix .lensrow:first-of-type { border-top: 0; }
+  @media (max-width: 620px) { .story-post .ix .lensrow { grid-template-columns: 1fr; gap: 4px; } }
+  .story-post .ix .lensrow .lab2 { color: var(--ink2); }
+  .story-post .ix .lensrow .lab2 b { color: var(--ink); display: block; }
+  .story-post .ix .toks { display: flex; flex-wrap: wrap; gap: 4px; }
+  .story-post .ix .toks span { font: 12.5px/1 var(--mono); padding: 5px 7px; border-radius: 5px; background: var(--soft); color: var(--ink2); white-space: pre; }
+  .story-post .ix .toks span.hit { background: var(--blue-soft); color: var(--blue); font-weight: 500; }
+  .story-post .ix .toks span.hit2 { background: #f1f5fb; color: var(--blue); }
+  .story-post .ix .lensprompt { font: 14px/1.5 var(--sans); color: var(--ink2); background: var(--soft); border-radius: 7px; padding: 8px 12px; margin: 6px 0 4px; }
+  .story-post .ix .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 4px; }
+  @media (max-width: 620px) { .story-post .ix .tiles { grid-template-columns: 1fr; } }
+  .story-post .ix .tile { border: 1px solid var(--grid); border-radius: 9px; padding: 10px 12px; font: 13px/1.45 var(--sans); color: var(--ink2); }
+  .story-post .ix .tile b { display: block; font: 700 24px/1.15 var(--sans); color: var(--ink); margin-bottom: 2px; }
+  .story-post .ix .sizebars { font: 13px/1.4 var(--sans); color: var(--ink2); margin-top: 6px; }
+  .story-post .ix .sizebars .r { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 3px 0; }
+  .story-post .ix .sizebars .r div { height: 10px; border-radius: 3px; }
+
+  .story-post /* depth panel */
+  .ix .fig-title { font: 700 15px/1.3 var(--sans); color: var(--ink); margin: 0 0 10px; }
+  .story-post .ix .tag { display: inline-block; font: 600 10.5px/1 var(--sans); letter-spacing: .03em; padding: 3px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .story-post .ix .tag.rm { background: var(--purple-soft); color: var(--purple); }
+  .story-post .ix .tag.un { background: var(--grid); color: var(--ink2); }
+  .story-post .ix .tagkey { font: 13px/1.6 var(--sans); color: var(--ink2); margin-bottom: 4px; }
+  .story-post .ix .tagkey .tag { margin: 0 4px 0 0; }
+  .story-post .ix table.teams { width: 100%; border-collapse: collapse; font: 13.5px/1.4 var(--sans); margin-top: 14px; }
+  .story-post .ix table.teams th { text-align: left; font-weight: 600; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); padding: 4px 8px; border-bottom: 1px solid var(--rule); }
+  .story-post .ix table.teams td { padding: 5px 8px; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; vertical-align: middle; }
+  .story-post .ix table.teams td.n, .story-post .ix table.teams th.n { text-align: right; }
+  .story-post .ix table.teams tr.ctl td { color: var(--ink2); background: #faf9f6; }
+  .story-post .ix table.teams tr.sep td { border-top: 1px solid var(--rule); padding-top: 8px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); background: #fff; }
+  .story-post .ix table.teams a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--rule); }
+  .story-post .ix .mini { display: inline-block; width: 70px; height: 9px; background: var(--grid); border-radius: 2px; vertical-align: middle; margin-left: 8px; position: relative; overflow: hidden; }
+  .story-post .ix .mini i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--warm); }
+  @media (max-width: 620px) { .story-post .ix .mini { display: none; } }
+
+  .story-post td, .story-post th, .story-post a, .story-post strong { font-family: inherit; font-size: inherit; }
+  .story-post p { font-family: inherit; font-size: inherit; color: inherit; line-height: inherit; }
+  .story-post h2, .story-post h3 { display: block; }
+  .story-post main { padding: 0 0 48px; max-width: none; }
+  .story-post header.hero { text-align: left; margin: 0 0 28px; }
+  .story-post .dek { margin: 0; max-width: none; }
+</style>
+<div class="story-post"><main>
+
+<header class="hero">
+  <p class="dek">A looped language model runs the same layers three times. Where does it use the hidden middle step of a two-step question? Swapping states between questions gives a clear answer, and it also says something uncomfortable about lenses.</p>
+  <p class="byline">Shengjie Xu</p>
+  <p class="status">I drafted and revised this post with help from Claude.</p>
+  <p class="status status2">A report on Phase 1 of the NDIF Looped Lens Challenge <span class="cite">[<a href="#ref-1">1</a>]</span>. Not peer reviewed.</p>
+</header>
+
+<h2>A meeting that happens three times</h2>
+
+<div class="story">
+<p>Picture a committee that meets three times on the same question. After each meeting everyone goes home, and the next meeting starts from scratch. The only thing carried from one meeting to the next is a short note passed under the door.</p>
+<p>You want to know which meeting actually works out the answer. So you sneak in and swap the minutes of the first or second meeting with the minutes from a different question. Nothing changes: the committee still gives the right answer. Swap the minutes of the third meeting, and the answer changes.</p>
+<p>Tempting conclusion: the first two meetings do nothing. But cancel them, and the committee never answers at all. Blank out the note under the door, and it guesses.</p>
+<p>The note is the whole story. It does not contain the answer. It says <i>where to look</i>: “the fact you need is in the second paragraph.” The third meeting goes there and reads it.</p>
+</div>
+
+<figure class="banner">
+  <img src="/images/blog/loop/loop_banner_v2.jpg" width="1365" height="511" alt="Three-panel cartoon of the same committee of three people meeting in rooms 1, 2 and 3, with walls getting darker purple. In rooms 1 and 2 they puzzle over mostly blank or crossed-out papers, and a folded note with an arrow slides under the door to the next room. In room 3 the note's arrow points along a dotted line to a highlighted line in an open document, which one of them reads with a magnifying glass under a small lightbulb.">
+  <figcaption>The same committee, three meetings, one note under the door. (Illustration made with Gemini.)</figcaption>
+</figure>
+
+<p>That is what we found inside Inkling 2 Mini <span class="cite">[<a href="#ref-2">2</a>]</span>, a looped transformer, with the passes in place of meetings and the model's cross-pass messages in place of the note<sup class="snm"><a href="#sn-1" data-sn="1" aria-label="side note 1">1</a></sup><span class="sn" id="sn-1"><b>1</b> The model's code calls them messages; Goodfire calls the same mechanism cross-loop attention [3].</span>. Below is the evidence, in four steps.</p>
+
+<figure class="teaser">
+  <video controls muted playsinline preload="metadata" poster="/images/blog/loop/loop_demo_poster.jpg" width="1000" height="516">
+    <source src="/images/blog/loop/loop_demo.mp4" type="video/mp4">
+  </video>
+  <figcaption>The whole argument in 40 seconds: real top answers of Inkling 2 Mini on these prompts.</figcaption>
+</figure>
+
+<h2><span class="num">1</span>The model</h2>
+
+<p>Inkling 2 Mini runs a block of its middle layers three times. Each pass restarts from the same early layers and hears from the pass before only through messages. If loops refined an answer step by step, you would expect pass 1 to find the bridge of a two-step question (“Alice's mentor is Bob; Bob lives in Paris”), and pass 2 or 3 to use it.</p>
+
+<figure class="arch">
+<svg viewBox="0 0 680 290" role="img" aria-label="Inkling 2 Mini: six prelude layers, twelve core layers run three times with the same weights, then six coda layers. Each pass restarts from the prelude output and receives messages from the pass before.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="svg-ink2"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c55d0"/></marker></defs>
+<text x="132" y="45" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Prelude</text>
+<text x="132" y="60" text-anchor="end" font-size="11.5" class="svg-mute">layers 0–5</text>
+<circle cx="164" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="194" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="224" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="254" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="284" cy="46" r="9" fill="#b9b8b1"/>
+<circle cx="314" cy="46" r="9" fill="#b9b8b1"/>
+<text x="132" y="103" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 1</text>
+<text x="132" y="118" text-anchor="end" font-size="11.5" class="svg-mute">layers 6–17</text>
+<circle cx="164" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="194" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="224" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="254" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="284" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="314" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="360" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="390" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="420" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="450" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="480" cy="104" r="9" fill="#ddc9f2"/>
+<circle cx="510" cy="104" r="9" fill="#ddc9f2"/>
+<text x="132" y="151" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 2</text>
+<text x="132" y="166" text-anchor="end" font-size="11.5" class="svg-mute">same weights</text>
+<circle cx="164" cy="152" r="9" fill="#b394e6"/>
+<circle cx="194" cy="152" r="9" fill="#b394e6"/>
+<circle cx="224" cy="152" r="9" fill="#b394e6"/>
+<circle cx="254" cy="152" r="9" fill="#b394e6"/>
+<circle cx="284" cy="152" r="9" fill="#b394e6"/>
+<circle cx="314" cy="152" r="9" fill="#b394e6"/>
+<circle cx="360" cy="152" r="9" fill="#b394e6"/>
+<circle cx="390" cy="152" r="9" fill="#b394e6"/>
+<circle cx="420" cy="152" r="9" fill="#b394e6"/>
+<circle cx="450" cy="152" r="9" fill="#b394e6"/>
+<circle cx="480" cy="152" r="9" fill="#b394e6"/>
+<circle cx="510" cy="152" r="9" fill="#b394e6"/>
+<text x="132" y="199" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Core, pass 3</text>
+<text x="132" y="214" text-anchor="end" font-size="11.5" class="svg-mute">same weights</text>
+<circle cx="164" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="194" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="224" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="254" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="284" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="314" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="360" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="390" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="420" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="450" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="480" cy="200" r="9" fill="#7c55d0"/>
+<circle cx="510" cy="200" r="9" fill="#7c55d0"/>
+<text x="132" y="261" text-anchor="end" font-size="13.5" font-weight="600" class="svg-ink">Coda</text>
+<text x="132" y="276" text-anchor="end" font-size="11.5" class="svg-mute">layers 18–23</text>
+<circle cx="164" cy="262" r="9" fill="#55544f"/>
+<circle cx="194" cy="262" r="9" fill="#55544f"/>
+<circle cx="224" cy="262" r="9" fill="#55544f"/>
+<circle cx="254" cy="262" r="9" fill="#55544f"/>
+<circle cx="284" cy="262" r="9" fill="#55544f"/>
+<circle cx="314" cy="262" r="9" fill="#55544f"/>
+<path d="M314,57 C314,72 146,64 146,84" fill="none" stroke-width="1.6" style="stroke:var(--ink2)"/>
+<line x1="146" y1="84" x2="146" y2="200" stroke-width="1.6" style="stroke:var(--ink2)"/>
+<line x1="146" y1="104" x2="152" y2="104" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<line x1="146" y1="152" x2="152" y2="152" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<line x1="146" y1="200" x2="152" y2="200" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+<text x="332" y="62" font-size="11.5" class="svg-ink2">every pass restarts from the prelude</text>
+<path d="M527,104 C549,112 549,144 529,152" fill="none" stroke="#7c55d0" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ahm)"/>
+<path d="M527,152 C549,160 549,192 529,200" fill="none" stroke="#7c55d0" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ahm)"/>
+<text x="557" y="148" font-size="12" fill="#7c55d0" font-weight="600">messages</text>
+<text x="557" y="163" font-size="11.5" fill="#7c55d0">the only link</text><text x="557" y="177" font-size="11.5" fill="#7c55d0">between passes</text>
+<line x1="164" y1="212" x2="164" y2="249" stroke-width="1.6" style="stroke:var(--ink2)" marker-end="url(#ah)"/>
+</svg>
+<figcaption><b>Inside Inkling 2 Mini.</b> Each dot is one layer applied to a token, in order. The model has 24 layers of weights and applies 48: the twelve core layers run three times with the same weights. Passes 2 and 3 start again from the prelude’s output, and learn about the pass before only through its messages. Drawn after the challenge’s own diagram <span class="cite">[<a href="#ref-1">1</a>]</span>.</figcaption>
+</figure>
+
+<p>We test that with swaps<sup class="snm"><a href="#sn-2" data-sn="2" aria-label="side note 2">2</a></sup><span class="sn" id="sn-2"><b>2</b> A swap replaces a site's state with the same site's state from another question, and asks whether the answer changes the way the other question predicts.</span>: put another question's states into one place, and see whether the answer follows. We use three kinds of question: in-context hops (the facts are in the prompt), hops from memory (landmark → country → attribute), and arithmetic like (a + b) × c.</p>
+
+<h2><span class="num">2</span>Swapping the first two passes changes almost nothing</h2>
+
+<figure>
+<svg viewBox="0 0 680 300" role="img" aria-label="Share of pairs whose answer moves when the swap is confined to pass 1, 2 or 3, for five kinds of question. Pass 1 and 2 swaps move at most 0.11; pass 3 swaps move 0.58 to 1.00.">
+<line x1="44" x2="670" y1="238.0" y2="238.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="242.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">0.0</text>
+<line x1="44" x2="670" y1="139.0" y2="139.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="143.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">0.5</text>
+<line x1="44" x2="670" y1="40.0" y2="40.0" class="svg-grid" stroke-width="1"/>
+<text x="36" y="44.0" text-anchor="end" font-size="11.5" class="svg-mute" font-family="DM Mono, monospace">1.0</text>
+<rect x="66.3" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>In-context hop, people, pass 1: 0.00</title></rect>
+
+<rect x="93.8" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>In-context hop, people, pass 2: 0.00</title></rect>
+
+<rect x="121.4" y="51.9" width="25.5" height="186.1" rx="3" fill="#3aa9e8"><title>In-context hop, people, pass 3: 0.94</title></rect>
+<text x="134.1" y="46.9" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.94</text>
+<text x="106.6" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">In-context hop,</text>
+<text x="106.6" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">people</text>
+<rect x="191.5" y="234.0" width="25.5" height="4.0" rx="3" fill="#c9a2e8"><title>In-context hop, objects, pass 1: 0.02</title></rect>
+
+<rect x="219.0" y="230.1" width="25.5" height="7.9" rx="3" fill="#8f9cf2"><title>In-context hop, objects, pass 2: 0.04</title></rect>
+
+<rect x="246.6" y="83.6" width="25.5" height="154.4" rx="3" fill="#3aa9e8"><title>In-context hop, objects, pass 3: 0.78</title></rect>
+<text x="259.3" y="78.6" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.78</text>
+<text x="231.8" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">In-context hop,</text>
+<text x="231.8" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">objects</text>
+<rect x="316.7" y="234.0" width="25.5" height="4.0" rx="3" fill="#c9a2e8"><title>Memory two-hop, pass 1: 0.02</title></rect>
+
+<rect x="344.2" y="216.2" width="25.5" height="21.8" rx="3" fill="#8f9cf2"><title>Memory two-hop, pass 2: 0.11</title></rect>
+<text x="357.0" y="211.2" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.11</text>
+<rect x="371.8" y="123.2" width="25.5" height="114.8" rx="3" fill="#3aa9e8"><title>Memory two-hop, pass 3: 0.58</title></rect>
+<text x="384.5" y="118.2" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.58</text>
+<text x="357.0" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Memory</text>
+<text x="357.0" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">two-hop</text>
+<rect x="441.9" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>Arithmetic, operands, pass 1: 0.00</title></rect>
+
+<rect x="469.4" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>Arithmetic, operands, pass 2: 0.00</title></rect>
+
+<rect x="497.0" y="40.0" width="25.5" height="198.0" rx="3" fill="#3aa9e8"><title>Arithmetic, operands, pass 3: 1.00</title></rect>
+<text x="509.7" y="35.0" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">1.00</text>
+<text x="482.2" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Arithmetic,</text>
+<text x="482.2" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">operands</text>
+<rect x="567.1" y="238.0" width="25.5" height="0.5" rx="3" fill="#c9a2e8"><title>Arithmetic, all but c, pass 1: 0.00</title></rect>
+
+<rect x="594.6" y="238.0" width="25.5" height="0.5" rx="3" fill="#8f9cf2"><title>Arithmetic, all but c, pass 2: 0.00</title></rect>
+
+<rect x="622.2" y="42.0" width="25.5" height="196.0" rx="3" fill="#3aa9e8"><title>Arithmetic, all but c, pass 3: 0.99</title></rect>
+<text x="634.9" y="37.0" text-anchor="middle" font-size="11" class="svg-ink2" font-family="DM Mono, monospace">0.99</text>
+<text x="607.4" y="258.0" text-anchor="middle" font-size="12.5" class="svg-ink">Arithmetic,</text>
+<text x="607.4" y="274.0" text-anchor="middle" font-size="12.5" class="svg-ink">all but c</text>
+<rect x="52" y="10" width="12" height="12" rx="2" fill="#c9a2e8"/><text x="70" y="20.5" font-size="12.5" class="svg-ink2">swap in pass 1 only</text>
+<rect x="212" y="10" width="12" height="12" rx="2" fill="#8f9cf2"/><text x="230" y="20.5" font-size="12.5" class="svg-ink2">pass 2 only</text>
+<rect x="322" y="10" width="12" height="12" rx="2" fill="#3aa9e8"/><text x="340" y="20.5" font-size="12.5" class="svg-ink2">pass 3 only</text>
+</svg>
+<figcaption><b>Only pass 3 moves the answer.</b> Share of question pairs in which the answer moves the way the swap predicts, when the swap is confined to one pass. Each bar is 120–150 test pairs; the model answers these prompts correctly 90–100% of the time.</figcaption>
+</figure>
+
+<p>Swapping another question's states into pass 1 or pass 2, at the answer position, the entity or the operands, moves the answer in at most 11% of pairs. Swapping them in pass 3 moves it in 58–100%.</p>
+
+<p>Yet all three passes are needed. With only one or two passes the model never produces the answer, and with the messages into pass 3 zeroed it answers at chance. So the earlier passes contribute something, and it is not in the states we swapped.</p>
+
+<p>Try it yourself. Each experiment below takes part of the model's computation on another question (the <span style="color:var(--warm);font-weight:600;font-family:var(--sans)">source</span>) and puts it into the run on this question (the <span style="color:var(--blue);font-weight:600;font-family:var(--sans)">host</span>). The diagram shows what was replaced and the panel underneath what the model answers. It includes the message swaps of the next section.</p>
+
+<figure class="wide">
+<div class="ix"><div class="panel">
+  <div class="seg" role="group" aria-label="Task" id="taskSeg">
+    <button data-task="ctx" aria-pressed="true">In-context two-hop</button>
+    <button data-task="arith" aria-pressed="false">Arithmetic</button>
+  </div>
+  <div class="lab">
+    <div class="exps" id="exps" role="group" aria-label="Experiment"></div>
+    <div>
+      <div class="prompts" id="prompts"></div>
+      <div class="svgwrap"><svg id="lab" role="img" aria-label="Diagram of the model run: prompt tokens as rows, stages of the model as columns, replaced parts highlighted"></svg></div>
+      <div class="out" id="out" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+</div>
+<figcaption><b>Rows</b> are positions in the prompt; <b>columns</b> are the model's stages in the order they run. Orange cells are taken from the source run. Every swap is a <i>complete</i> swap: in Inkling 2 a layer also reads a stack of the states that entered earlier blocks, so a swap replaces those as well. The highlighted prompt row is where the answer is read from. Example runs are single prompts; the large number is the share over the test pairs (150 per family for in-context hops, in which the people family shown here is paired with a second family about containers and colours).</figcaption>
+</figure>
+
+<h2><span class="num">3</span>The messages carry a pointer</h2>
+
+<p>For in-context hops, we swapped only the messages into pass 3, taken from a different prompt. <span class="marker">The answer moved to the host prompt's <i>other</i> chain in 97–100% of pairs, and never to the other prompt's city.</span> The message does not carry “Paris” or “Rome”. It carries which of the prompt's two chains to follow: a pointer.</p>
+
+<p>The pointer is sent from the question's tokens (“In which city does Alice's mentor live?”). Click part of the prompt to swap the messages into a pass only there:</p>
+
+<figure>
+<div class="ix"><div class="panel">
+  <div class="ctl-label">Swap the messages at</div>
+  <div class="chips" id="chips">
+    <button data-g="hdr">(chat header)</button>
+    <button data-g="facts">Alice's mentor is Bob.</button>
+    <button data-g="facts">Bob lives in Paris.</button>
+    <button data-g="facts">David's mentor is Emma.</button>
+    <button data-g="facts">Emma lives in Rome.</button>
+    <span class="qwrap"><button data-g="question">In which city does</button><button data-g="name" class="name" title="the asked name only">Alice's</button><button data-g="question">mentor live?</button></span>
+    <button data-g="tail">Answer in one word.</button>
+    <button data-g="cpos" class="m">&lt;|message_model|&gt;</button>
+    <button data-g="ans" class="m">&lt;|content_text|&gt;</button>
+  </div>
+  <div class="seg" role="group" aria-label="Shortcut">
+    <button data-g="all" aria-pressed="false">All positions</button>
+    <button data-g="notq" aria-pressed="false">All but the question</button>
+  </div>
+  <div class="seg" role="group" aria-label="Which pass" id="mpPass">
+    <button data-p="p3" aria-pressed="true">Messages into pass 3</button>
+    <button data-p="p2" aria-pressed="false">into pass 2</button>
+  </div>
+  <div id="mpBars" aria-live="polite"></div>
+  <div class="says" id="mpSays"></div>
+</div>
+</div>
+<figcaption>Share of pointer pairs in which the host answers its other chain; the black tick marks the control pairs, which ask about the same chain and should not move. Unpatched: 0.00 (people) and 0.03 (objects). The question has ten tokens in the people family and nine in the objects family.</figcaption>
+</figure>
+
+<p>At one position, the messages into a pass are four vectors of width 2,304: 9,216 numbers. <span class="marker">A small subspace of them, 16 dimensions, carries all of the pointer:</span> swapping only that part moves every pair, and swapping everything else moves none. One direction carries most of it, and a random subspace of the same size does nothing.</p>
+
+<figure>
+<div class="ix"><div class="panel">
+  <div class="seg" role="group" aria-label="Subspace size" id="kSeg">
+    <button data-k="1" aria-pressed="false">1 dimension</button>
+    <button data-k="16" aria-pressed="true">16 dimensions</button>
+  </div><br>
+  <div class="seg" role="group" aria-label="What is swapped" id="modeSeg" style="flex-wrap:wrap">
+    <button data-m="learned" aria-pressed="true">Only the learned part</button>
+    <button data-m="allbut" aria-pressed="false">Everything but it</button>
+    <button data-m="random" aria-pressed="false">A random subspace</button>
+    <button data-m="other" aria-pressed="false">Learned on the other family</button>
+    <button data-m="whole" aria-pressed="false">Whole message</button>
+  </div>
+  <div class="sub">
+    <div>
+      <canvas id="msgGrid" width="288" height="288" aria-label="A 96 by 96 grid of 9,216 squares, one per message number, with a block the size of the learned subspace highlighted"></canvas>
+      <div class="gridcap" id="gridCap"></div>
+    </div>
+    <div>
+      <div id="kBars" aria-live="polite"></div>
+      <div class="says" id="kSays"></div>
+    </div>
+  </div>
+</div>
+</div>
+<figcaption>Share of pointer pairs moved to the other chain (black tick: control pairs). The square on the left is drawn to scale, not to place: the learned dimensions are directions that mix all 9,216 numbers, not particular entries. The two families' 1-d directions have cosine 0.58.</figcaption>
+</figure>
+
+<p>Moving the messages part of the way from one prompt to the other, m + α (m<sub>source</sub> − m), works like a switch, not a dial:</p>
+
+<figure>
+<div class="ix"><div class="panel">
+  <label for="alpha" style="display:block;font:600 14px/1.3 var(--sans);color:var(--ink2);margin-bottom:4px">Mixing α = <span id="alphaV">0.0</span></label>
+  <input id="alpha" type="range" min="-0.5" max="1.5" step="0.1" value="0">
+  <svg id="mix" viewBox="0 0 680 270" role="img" aria-label="Share of pairs moved to the other chain as the messages are mixed from host to source. The whole message flips between alpha 0.4 and 0.7; the learned direction alone rises gradually."></svg>
+  <div class="legend">
+    <span style="color:var(--blue)">whole message, people</span>
+    <span style="color:var(--purple)">whole message, objects</span>
+    <span class="dash" style="color:var(--blue)">1-d direction only, people</span>
+    <span class="dash" style="color:var(--purple)">1-d direction only, objects</span>
+    <span class="ctl" style="color:var(--mute)">control pairs</span>
+  </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
+</div>
+</div>
+<figcaption>Share of pointer pairs on the other chain at each α; 150 pairs per family. Control pairs stay at 0.00–0.06 throughout.</figcaption>
+</figure>
+
+<p>The whole message flips the answer between 40% and 70% of the way. Along the single learned direction the effect grows more slowly and is still rising at α = 1.5.</p>
+
+<p>Pointers like this are known within a single pass of ordinary transformers, from work on how models bind entities <span class="cite">[<a href="#ref-4">4</a>, <a href="#ref-5">5</a>]</span>. What is new here is the route: in a looped model the pointer crosses between passes through the messages<sup class="snm"><a href="#sn-3" data-sn="3" aria-label="side note 3">3</a></sup><span class="sn" id="sn-3"><b>3</b> With three chains in the prompt, the pointer mixes the order in which chains are mentioned with where the fact sits; we have not separated the two.</span>.</p>
+
+<h2><span class="num">4</span>The last loop reads the values</h2>
+
+<p>Late in pass 3, the answer position itself holds a pointer to a place in the prompt. Swap it, and the model answers with the <i>host</i> prompt's other value, not the donor's.</p>
+
+<p>Arithmetic works differently. The messages carry no operand values at all. Pass 3 reads the operands straight from their own tokens and forms the sum itself: <span class="marker">swap one operand there, and the model gives the mixed answer, (a′ + b) × c, in 83–93% of pairs.</span> In passes 1 and 2, the same swap does nothing.</p>
+
+<h2><span class="num">5</span>What this means for lenses</h2>
+
+<p>The challenge asks for a lens that names the hidden middle step from the last prompt token. But no task routes its answer through that token: swapping its state with another question's, at any pass, changes the answer in at most 11% of pairs.</p>
+
+<p>Our own entry scored 0.9775 on the public leaderboard from that position. A swap test shows what it measures: <span class="marker">put another question's state in, and the lens still names the original question's answer; it follows the swapped-in state in only 1% of readouts.</span> The lens lets the model's later layers run on the original prompt, and those layers simply recompute the answer from the prompt. A high score from a position is not evidence that the state there holds the answer.</p>
+
+<p>Below are real readouts from one of the entry's ten maps (visit 34). The lens is a <i>restart map</i>, published by team mingly <span class="cite">[<a href="#ref-9">9</a>]</span>: it adds a learned edit to the state and lets the rest of the model run. The last row puts another question's state in before the edit.</p>
+
+<figure>
+<div class="ix"><div class="panel">
+  <div class="seg" role="group" aria-label="Question" id="lensSeg"></div>
+  <div class="lensprompt" id="lensPrompt"></div>
+  <div id="lensRows"></div>
+  <div class="sizebars" id="sizeBars"></div>
+  <div class="tiles">
+    <div class="tile"><b>0.9775</b>public pass rate of the entry, from this position</div>
+    <div class="tile"><b>1%</b>of 8,030 readouts name the swapped-in question's concept; 89–90% still name the host's</div>
+    <div class="tile"><b>≥ 0.998</b>cosine between the edits for the three unrelated prompts</div>
+  </div>
+</div>
+</div>
+<figcaption>Top tokens at the read position, in order. Highlighted: the concept the lens should name for the host question. The swap test counts readouts at five visits on our main local test; keeping the donor's block stack as well gives the same result (0.01 donor, 0.89 host).</figcaption>
+</figure>
+
+<p>The edit is four to six times the size of the state it is added to and points the same way for every prompt: a near-constant steering vector. Our guess, not yet tested, is that it tells the later layers “say the middle step now”, and that the content comes from them.</p>
+
+<p>It isn't only our lens. Every other team's public run-on lens that we could run from its card behaves the same: on its own question's state it names the concept in 78–87% of readouts, and after a swap it follows the swapped-in state in 1–4%. Two controls show the test measures something. Maps of the same form with random weights name the concept in 7% of readouts, so the training matters. And a translator that reads the state directly, without running later layers, follows the swapped-in state exactly as often as it names its own concept: the swap test does catch a lens that reads.</p>
+
+<p>What decides whether a lens reads or recomputes is how many layers still run after its edit. Slide the edit through the model in the depth profile below:</p>
+
+<figure class="wide">
+<div class="ix"><div class="panel">
+  <div class="fig-title">Depth profile: where a run-on lens starts to read</div>
+  <label for="dv" style="display:block;font:600 14px/1.3 var(--sans);color:var(--ink2);margin-bottom:4px">Edit entering visit <span id="dvV">34</span></label>
+  <input id="dv" type="range" min="12" max="47" step="1" value="34">
+  <svg id="depth" viewBox="0 0 680 260" role="img" aria-label="Run-on lens maps at every visit from 12 to 47. With the edit anywhere before the coda, readouts follow a swapped-in state in under 1% of cases; in the last four coda layers they follow it in 17 to 25% while naming the concept less often."></svg>
+  <div class="legend">
+    <span style="color:#8b8a84">own state: names its concept</span>
+    <span style="color:var(--blue)">after a swap: names the host's concept</span>
+    <span style="color:var(--warm)">after a swap: names the swapped-in question's concept</span>
+  </div>
+  <div class="readout" id="dvRead" aria-live="polite"></div>
+  <div class="fig-title" style="margin-top:22px">Swap test of public lenses</div>
+  <div class="tagkey"><span class="tag rm">restart map</span> the edit first published by mingly <span class="cite">[<a href="#ref-9">9</a>]</span>, h′ = rms(h)(x + xPQ + b), or the closely related h + hAB + b; each team trained its own weights. <span class="tag un">form not stated</span> the card gives run-on and visits only; we ran it as a restart map without bias.</div>
+  <table class="teams"><thead><tr><th>Lens</th><th class="n">Board</th><th class="n">Names its concept</th><th class="n">Follows the swap</th></tr></thead><tbody><tr class=""><td><a href="https://huggingface.co/HuggingJady/looped-lens-umdnn">Ours (u7)</a> <span class="tag rm">restart map</span></td><td class="n">0.9775</td><td class="n">0.93</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/lcbob/looped-lens-lcb0b">lcb0b</a> <span class="tag rm">restart map</span></td><td class="n">0.985</td><td class="n">0.87</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/Luciano665/residual-scream-looped-lens">Residual Scream, pass-3 maps</a> <span class="tag rm">restart map</span></td><td class="n">0.9797</td><td class="n">0.85</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/arihantbansal/inkling-looped-lens-v3">arihantbansal</a> <span class="tag un">form not stated</span></td><td class="n">0.9775</td><td class="n">0.83</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/mlyang721/inkling2-gated-translator-lens">mingly</a> <span class="tag rm">restart map · original</span></td><td class="n">0.975</td><td class="n">0.84</td><td class="n">0.02<span class="mini"><i style="width:2%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/AJ0015/inkling-2-mini-looped-lens">13:12</a> <span class="tag rm">restart map</span></td><td class="n">0.9675</td><td class="n">0.87</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/speediedan/looped-lens-20261130T0953">interpretune</a> <span class="tag rm">restart map</span></td><td class="n">0.96</td><td class="n">0.81</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/jzfitch/looped-lens-maps">Pup N Suds</a> <span class="tag rm">restart map</span></td><td class="n">0.9275*</td><td class="n">0.84</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/HenryLa/inkling2-mini-lens">HenryLa</a> <span class="tag rm">restart map</span></td><td class="n">–</td><td class="n">0.78</td><td class="n">0.01<span class="mini"><i style="width:1%"></i></span></td></tr><tr class=""><td><a href="https://huggingface.co/david-vodopija/inkling2-translator-lens">Vodopija, run-on maps</a> <span class="tag rm">restart map</span></td><td class="n">–</td><td class="n">0.81</td><td class="n">0.04<span class="mini"><i style="width:4%"></i></span></td></tr><tr class="sep"><td colspan="4">Controls</td></tr><tr class="ctl"><td><a href="https://huggingface.co/jzfitch/looped-lens-maps">Random maps of the same size</a></td><td class="n">–</td><td class="n">0.07</td><td class="n">0.00<span class="mini"><i style="width:0%"></i></span></td></tr><tr class="ctl"><td><a href="https://huggingface.co/tobygodat/looped-lens-translators">A translator read directly (tobygodat)</a></td><td class="n">–</td><td class="n">0.31</td><td class="n">0.31<span class="mini"><i style="width:31%"></i></span></td></tr></tbody></table>
+</div></div>
+<figcaption><b>Depth profile.</b> Restart maps trained with one recipe at every visit from 12 to 47 <span class="cite">[<a href="#ref-10">10</a>]</span>, 600 questions of our main local test. <b>Swap test of public lenses.</b> Each lens at its own visits, 1,643 questions. Board: the team's best public score on 5 December, where the tested file is its named entry (* that entry also reads other visits with other lenses). The tagged lenses are one method trained many times, each with its own data, rank and visits, not independent methods. Only the state is swapped; the block stack and the messages stay the host's.</figcaption>
+</figure>
+
+<p>With six or more layers left to run, a run-on lens follows the swapped-in state in under 1% of readouts, and it makes no difference whether it edits in pass 1 or pass 3. Only in the last four coda layers, where too few layers remain to work the answer out again from the prompt, does it start to follow the swap (17–25%), and there it names the concept less often (0.87 falling to 0.53). For these maps, reading the state and scoring well pull in opposite directions.</p>
+
+<p>This is the same lesson as <a href="/blog/sharing-a-variable-is-not-using-it/">part 1</a>, inside one model: a learned subspace can move the answer at many sites where the model's own state does nothing<sup class="snm"><a href="#sn-4" data-sn="4" aria-label="side note 4">4</a></sup><span class="sn" id="sn-4"><b>4</b> For example, a direction learned at the answer position in pass 1 or 2 flips control pairs about as often as test pairs; it steers the model without carrying the variable.</span>, so “can be written” is not “is used” <span class="cite">[<a href="#ref-6">6</a>, <a href="#ref-7">7</a>]</span>. A cheap fix for lens benchmarks: add a swap test. Put in another question's state; does the readout follow it?<sup class="snm"><a href="#sn-5" data-sn="5" aria-label="side note 5">5</a></sup><span class="sn" id="sn-5"><b>5</b> Patchscopes avoid part of the problem by reading a state inside a separate prompt that does not contain the question [8].</span></p>
+
+<h3>What we haven't shown</h3>
+<ul class="tight">
+  <li>All tests use templated prompts and one model.</li>
+  <li>We have not yet swapped the question tokens' states in passes 1 and 2, or tested whether pass 2 relays a pointer it received from pass 1.</li>
+  <li>The swap test of other teams' lenses replaces only the state; whether their readouts follow a swap of the stack and messages as well is untested (ours does not).</li>
+  <li>The 16-dimensional subspace was searched over all positions but the answer position, and only for the messages into pass 3.</li>
+  <li>Other looped designs feed each pass straight into the next instead of restarting; whether the same split appears there is open.</li>
+</ul>
+
+<section class="refs" aria-label="References"><h3>References</h3><ol>
+<li id="ref-1">NDIF (2026). The Looped Lens Challenge. <a href="https://ndif.us/looped-lens-challenge/">ndif.us</a></li>
+<li id="ref-2">Thinking Machines (2026). Inkling 2 Mini. <a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini">huggingface.co</a></li>
+<li id="ref-3">Goodfire (2026). Interpreting Inkling 2 Mini. <a href="https://www.goodfire.com/research/interpreting-inkling-2-mini">www.goodfire.com</a></li>
+<li id="ref-4">Feng &amp; Steinhardt (2024). How do language models bind entities in context? <i>ICLR</i>. <a href="https://arxiv.org/abs/2310.17191">arxiv.org</a></li>
+<li id="ref-5">Prakash et al. (2025). Language models use lookbacks to track beliefs. <a href="https://arxiv.org/abs/2505.14685">arxiv.org</a></li>
+<li id="ref-6">Geiger, Wu, Potts, Icard &amp; Goodman (2024). Finding alignments between interpretable causal variables and distributed neural representations. <i>CLeaR</i>. <a href="https://arxiv.org/abs/2303.02536">arxiv.org</a></li>
+<li id="ref-7">Makelov, Lange &amp; Nanda (2024). Is this the subspace you are looking for? An interpretability illusion for subspace activation patching. <i>ICLR</i>. <a href="https://arxiv.org/abs/2311.17030">arxiv.org</a></li>
+<li id="ref-8">Ghandeharioun, Caciularu, Pearce, Dixon &amp; Geva (2024). Patchscopes: a unifying framework for inspecting hidden representations of language models. <i>ICML</i>. <a href="https://arxiv.org/abs/2401.06102">arxiv.org</a></li>
+<li id="ref-9">mingly (2026). Inkling 2 gated translator lens. <a href="https://huggingface.co/mlyang721/inkling2-gated-translator-lens">huggingface.co</a></li>
+<li id="ref-10">garipovroma (2026). Restart maps for Inkling 2 Mini at every layer visit. <a href="https://huggingface.co/garipovroma/inkling2-mini-restart-r62">huggingface.co</a></li>
+</ol></section>
+
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function () {
+  document.querySelectorAll("sup.snm a").forEach(a => a.addEventListener("click", e => {
+    if (matchMedia("(min-width: 1320px)").matches) { e.preventDefault(); return; }
+    e.preventDefault(); document.getElementById("sn-" + a.dataset.sn).classList.toggle("open");
+  }));
+})();
+</script>
+
+<script>
+(function () {
+  "use strict";
+  var C = { pre: "#9a988f", p1: "#b771cf", p2: "#7890e6", p3: "#38affd", coda: "#5f5e58",
+            src: "#c2571a", srcSoft: "#fbeee6", host: "#2563a8", hostSoft: "#e8eff8",
+            ink: "#1d1d1b", ink2: "#55544f", mute: "#8b8a84", grid: "#e6e5df", rule: "#d9d7cf", soft: "#f6f5f1", purple: "#6b46c1" };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function f2(v) { return v.toFixed(2); }
+
+  /* ------------------------------------------------------------------ data: section 1 */
+  // Numbers: paper tables (passes figure, tab:messages, tab:pointer, sec. arith/readpos) and
+  // work/ctxhop/demo_examples.json (example runs: real top-3 next tokens and probabilities).
+  var TASKS = {
+    ctx: {
+      host: "Alice's mentor is Bob. Bob lives in Paris. David's mentor is Emma. Emma lives in Rome. In which city does Alice's mentor live?",
+      hostAns: "Paris",
+      src: "Karen's mentor is Jack. Jack lives in Lima. Grace's mentor is Henry. Henry lives in Tokyo. In which city does Grace's mentor live?",
+      srcAns: "Tokyo",
+      srcNote: "asks about the second chain",
+      rows: [
+        { k: "hdr", t: "(chat header)", dim: true },
+        { k: "f1", t: "Alice's mentor is Bob." },
+        { k: "f2", t: "Bob lives in Paris." },
+        { k: "f3", t: "David's mentor is Emma." },
+        { k: "f4", t: "Emma lives in Rome." },
+        { k: "q", t: "In which city does Alice's mentor live?" },
+        { k: "tail", t: "Answer in one word.", dim: true },
+        { k: "cpos", t: "<|message_model|>", mono: true, tag: "lens reads here" },
+        { k: "ans", t: "<|content_text|>", mono: true, tag: "answer comes next" }
+      ],
+      exps: [
+        { id: "none", g: "Baseline", l: "No swap", ans: ["Paris", "host"], read: ["f2"], route: "host",
+          ex: [["Paris", 1.0], ["The", 0.0], ["Par", 0.0]],
+          big: "1.00", unit: "of pairs answered correctly (people)", detail: "objects 0.97",
+          says: "Pass 3 gets a pointer from the question's messages; the answer is read from the asked chain." },
+        { id: "p1", g: "Swap states", l: "Pass 1", s: "answer position, layers 12–17", cells: [["ans", "p1"]], ans: ["Paris", "host"], read: ["f2"], route: "host",
+          ex: [["Paris", 1.0], ["The", 0.0], ["Par", 0.0]],
+          big: "0.00", unit: "of pairs move to the other chain (people)", detail: "objects 0.02",
+          says: "Pass 2 restarts from the prelude, so this swap reaches later passes only through this one position's messages, which carry no pointer." },
+        { id: "p2", g: "Swap states", l: "Pass 2", s: "answer position, layers 12–17", cells: [["ans", "p2"]], ans: ["Paris", "host"], read: ["f2"], route: "host",
+          ex: [["Paris", 1.0], ["The", 0.0], ["Par", 0.0]],
+          big: "0.00", unit: "of pairs move to the other chain (people)", detail: "objects 0.04",
+          says: "The same in pass 2. Swapping passes 1 and 2 together at every layer also leaves Paris at 1.00 in this example." },
+        { id: "p3", g: "Swap states", l: "Pass 3", s: "answer position, layers 12–17", cells: [["ans", "p3"]], ans: ["Rome", "other"], read: ["f4"], route: "host",
+          ex: [["Rome", 0.972], ["Paris", 0.028], ["The", 0.0]],
+          big: "0.94", unit: "of pairs move to the other chain (people)", detail: "objects 0.78 · control flips 0.04 / 0.15 · the source's own city: 0.00",
+          says: "Late in pass 3 the answer position holds a pointer, not a value: the host answers its own other chain, never the source's Tokyo." },
+        { id: "coda", g: "Swap states", l: "Coda", s: "answer position", cells: [["ans", "coda"]], ans: ["Tokyo", "src"], read: [], route: "host",
+          ex: null,
+          big: "0.73", unit: "of pairs answer the source's own city (people)", detail: "objects 0.85 · host's other chain: 0.26 / 0.06",
+          says: "Only in the coda does the state hold the value itself, so the source's city comes through." },
+        { id: "cpos", g: "Swap states", l: "Read position", s: "<|message_model|>, any stage", cells: [["cpos", "pre"], ["cpos", "p1"], ["cpos", "p2"], ["cpos", "p3"], ["cpos", "coda"]], ans: ["Paris", "host"], read: ["f2"], route: "host",
+          ex: null,
+          big: "≤ 0.05", unit: "of pairs move, at whichever stage is swapped", detail: "unpatched 0.00 / 0.03 · each stage was swapped separately",
+          says: "This is the token the challenge's lenses read, and the answer does not pass through it." },
+        { id: "m2", g: "Swap messages", l: "Into pass 2", s: "every position", msg: "m12", ans: ["Rome", "other"], read: ["f4"], route: "src",
+          ex: [["Rome", 0.988], ["Paris", 0.010], ["The", 0.001]],
+          big: "0.96", unit: "of pairs move to the other chain (people)", detail: "objects 0.61 · control flips 0.00 / 0.01",
+          says: "What pass 1 sends already says which chain is asked." },
+        { id: "m3", g: "Swap messages", l: "Into pass 3", s: "every position", msg: "m23", ans: ["Rome", "other"], read: ["f4"], route: "src",
+          ex: [["Rome", 0.997], ["Paris", 0.003], ["The", 0.0]],
+          big: "1.00", unit: "of pairs move to the other chain (people)", detail: "objects 0.97 · control flips 0.00 / 0.04 · the source's own city: 0.00",
+          says: "The messages say which chain to follow, not what the answer is: the host never answers Tokyo." },
+        { id: "zero", g: "Remove", l: "Zero the messages", s: "into pass 3", zero: "m23", ans: ["?", "chance"], read: ["f2", "f4"], route: null,
+          ex: null,
+          big: "0.47", unit: "answered correctly (people): a coin flip between the chains", detail: "objects 0.56 · batch-mean messages: 0.49 / 0.59",
+          says: "Pass 3 still sees the whole prompt, question included, yet without the messages it guesses." },
+        { id: "one", g: "Remove", l: "Run 1 pass", passes: 1, ans: ["?", "chance"], read: ["f2", "f4"], route: null,
+          ex: null,
+          big: "0.45", unit: "rank the right city above the other (people; chance 0.5)", detail: "objects 0.52 · right answer first in the whole vocabulary: 0.00–0.08",
+          says: "With one pass the model never produces the answer." },
+        { id: "two", g: "Remove", l: "Run 2 passes", passes: 2, ans: ["?", "chance"], read: ["f2", "f4"], route: null,
+          ex: null,
+          big: "0.58", unit: "rank the right city above the other (people; chance 0.5)", detail: "objects 0.64",
+          says: "Two passes are not enough either. All three are needed." }
+      ]
+    },
+    arith: {
+      host: "Evaluate (3 + 5) * 4. Give only the final number.",
+      hostAns: "32",
+      src: "Evaluate (6 + 4) * 9. Give only the final number.",
+      srcAns: "90",
+      srcNote: "different operands and multiplier",
+      rows: [
+        { k: "hdr", t: "(chat header)", dim: true },
+        { k: "ev", t: "Evaluate (", dim: true },
+        { k: "a", t: "3", mono: true, tag: "operand a" },
+        { k: "plus", t: "+", mono: true, dim: true },
+        { k: "b", t: "5", mono: true, tag: "operand b" },
+        { k: "times", t: ") *", mono: true, dim: true },
+        { k: "c", t: "4", mono: true, tag: "multiplier c" },
+        { k: "tail", t: ". Give only the final number.", dim: true },
+        { k: "cpos", t: "<|message_model|>", mono: true, tag: "lens reads here" },
+        { k: "ans", t: "<|content_text|>", mono: true, tag: "answer comes next" }
+      ],
+      exps: [
+        { id: "none", g: "Baseline", l: "No swap", ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: [["32", 1.0], ["(", 0.0], ["The", 0.0]],
+          big: "1.00", unit: "of pairs answered correctly", detail: "",
+          says: "Pass 3 reads the operands from their own tokens and forms the sum there." },
+        { id: "p1", g: "Swap states", l: "Pass 1", s: "operand a: 3 ← 6", cells: [["a", "p1"]], ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: [["32", 0.999], ["(", 0.0], ["The", 0.0]],
+          big: "0.00–0.01", unit: "of pairs give the mixed answer", detail: "swapping b instead: the same",
+          says: "Pass 2 restarts from the prelude and the messages carry no operand values, so the swap is lost." },
+        { id: "p2", g: "Swap states", l: "Pass 2", s: "operand a: 3 ← 6", cells: [["a", "p2"]], ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: [["32", 0.999], ["(", 0.001], ["The", 0.0]],
+          big: "0.00–0.01", unit: "of pairs give the mixed answer", detail: "swapping b instead: the same",
+          says: "The same in pass 2." },
+        { id: "p3", g: "Swap states", l: "Pass 3", s: "operand a: 3 ← 6", cells: [["a", "p3"]], ans: ["44", "mixed"], read: ["a", "b"], swapped: "a", route: null,
+          ex: [["44", 1.0], ["(", 0.0], ["$", 0.0]],
+          big: "0.83", unit: "of pairs give the mixed answer (a′ + b) × c", detail: "swapping b instead: 0.93 · controls with the same operand never move",
+          says: "(6 + 5) × 4 = 44. Pass 3 reads the swapped operand and forms the sum itself." },
+        { id: "coda", g: "Swap states", l: "Coda", s: "operand a: 3 ← 6", cells: [["a", "coda"]], ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: null,
+          big: "0.00–0.01", unit: "of pairs give the mixed answer", detail: "",
+          says: "By the coda the sum is already formed." },
+        { id: "cpos", g: "Swap states", l: "Read position", s: "<|message_model|>, before the coda", cells: [["cpos", "pre"], ["cpos", "p1"], ["cpos", "p2"], ["cpos", "p3"]], ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: null,
+          big: "0.00–0.01", unit: "of pairs move, at any stage before the coda", detail: "each stage was swapped separately",
+          says: "The token the challenge's lenses read carries none of the sum." },
+        { id: "m2", g: "Swap messages", l: "Into pass 2", s: "every position", msg: "m12", ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: null,
+          big: "0.00", unit: "of pairs move to the source's sum", detail: "control flips 0.00",
+          says: "Messages from another expression change nothing." },
+        { id: "m3", g: "Swap messages", l: "Into pass 3", s: "every position", msg: "m23", ans: ["32", "host"], read: ["a", "b"], route: null,
+          ex: [["32", 0.999], ["(", 0.001], ["In", 0.0]],
+          big: "0.00", unit: "of pairs move to the source's sum", detail: "the host's answer stays in 0.99–1.00",
+          says: "The messages carry no operand values. Compare the in-context task, where this swap moves every pair." },
+        { id: "zero", g: "Remove", l: "Zero the messages", s: "into pass 3", zero: "m23", ans: ["?", "chance"], read: [], route: null,
+          ex: null,
+          big: "0.27", unit: "answered correctly (chance about 0.25)", detail: "batch-mean messages: 0.23",
+          says: "Yet the messages are needed: without them pass 3 cannot finish the sum." },
+        { id: "one", g: "Remove", l: "Run 1 pass", passes: 1, ans: ["?", "chance"], read: [], route: null,
+          ex: null,
+          big: "0.41", unit: "right answer first among the candidates (chance about 0.25)", detail: "first in the whole vocabulary: 0.00–0.08",
+          says: "One pass is not enough." },
+        { id: "two", g: "Remove", l: "Run 2 passes", passes: 2, ans: ["?", "chance"], read: [], route: null,
+          ex: null,
+          big: "0.51", unit: "right answer first among the candidates (chance about 0.25)", detail: "",
+          says: "Neither are two." }
+      ]
+    }
+  };
+
+  var state = { task: "ctx", exp: "none" };
+  var expsEl = document.getElementById("exps"), svg = document.getElementById("lab");
+
+  function buildExpButtons() {
+    var T = TASKS[state.task]; expsEl.innerHTML = "";
+    var groups = {};
+    T.exps.forEach(function (e) {
+      if (!groups[e.g]) {
+        var d = document.createElement("div"); d.className = "grp";
+        d.innerHTML = '<div class="ctl-label">' + esc(e.g) + "</div>";
+        expsEl.appendChild(d); groups[e.g] = d;
+      }
+      var b = document.createElement("button"); b.className = "exp"; b.type = "button";
+      b.setAttribute("aria-pressed", e.id === state.exp ? "true" : "false");
+      b.innerHTML = esc(e.l) + (e.s ? "<small>" + esc(e.s) + "</small>" : "");
+      b.addEventListener("click", function () { state.exp = e.id; buildExpButtons(); render(); });
+      groups[e.g].appendChild(b);
+    });
+  }
+
+  function render() {
+    var T = TASKS[state.task], E = T.exps.filter(function (e) { return e.id === state.exp; })[0];
+    document.getElementById("prompts").innerHTML =
+      '<div class="host"><b>Host:</b> ' + esc(T.host) + ' <span style="color:var(--mute)">→ ' + esc(T.hostAns) + "</span></div>" +
+      '<div class="src"><b>Source:</b> ' + esc(T.src) + ' <span style="color:var(--mute)">→ ' + esc(T.srcAns) + " (" + esc(T.srcNote) + ")</span></div>";
+    drawLab(T, E); drawOut(T, E);
+  }
+
+  function drawLab(T, E) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var rows = T.rows, n = rows.length, LW = 262, GUT = 18, top = 52, rh = 27;
+    var passes = E.passes || 3;
+    var stages = [
+      { k: "pre", l: "Prelude", s: "L0–5", w: 46, c: C.pre, on: true },
+      { k: "p1", l: "Pass 1", s: "L6–17", w: 54, c: C.p1, on: true },
+      { k: "m12", l: "msg", w: 22, msg: true, on: passes >= 2 },
+      { k: "p2", l: "Pass 2", s: "L6–17", w: 54, c: C.p2, on: passes >= 2 },
+      { k: "m23", l: "msg", w: 22, msg: true, on: passes >= 3 },
+      { k: "p3", l: "Pass 3", s: "L6–17", w: 54, c: C.p3, on: passes >= 3 },
+      { k: "coda", l: "Coda", s: "L18–23", w: 46, c: C.coda, on: true }
+    ];
+    var x = LW + GUT, S = {};
+    stages.forEach(function (s) { s.x = x; x += s.w + 5; S[s.k] = s; });
+    var outX = x + 2, W = 680, H = top + n * rh + 44;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var rowY = {}; rows.forEach(function (r, i) { rowY[r.k] = top + i * rh; });
+
+    var defs = el("defs", {}, svg);
+    [["aH", C.host], ["aS", C.src], ["aM", C.mute]].forEach(function (m) {
+      var mk = el("marker", { id: m[0], viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mk);
+    });
+
+    // headers
+    stages.forEach(function (s) {
+      var cx = s.x + s.w / 2;
+      if (s.msg) {
+        el("text", { x: cx, y: top - 22, "text-anchor": "middle", "font-size": 10.5, fill: s.on ? C.mute : "#c9c7bf" }, svg, "msg");
+        el("text", { x: cx, y: top - 9, "text-anchor": "middle", "font-size": 11, fill: s.on ? C.mute : "#c9c7bf" }, svg, "→");
+      } else {
+        el("text", { x: cx, y: top - 22, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: s.on ? C.ink : "#c9c7bf" }, svg, s.l);
+        el("text", { x: cx, y: top - 9, "text-anchor": "middle", "font-size": 10.5, fill: s.on ? C.mute : "#c9c7bf" }, svg, s.on ? s.s : "not run");
+      }
+    });
+    el("text", { x: outX + 30, y: top - 22, "text-anchor": "middle", "font-size": 12, "font-weight": 600, fill: C.ink }, svg, "Answer");
+
+    // row label highlights
+    var readKind = E.ans[1] === "chance" ? "chance" : (E.ans[1] === "other" ? "src" : "host");
+    (E.read || []).forEach(function (k) {
+      var y = rowY[k];
+      var isSwappedOperand = E.swapped === k;
+      var fill = readKind === "chance" ? "#fff" : (readKind === "src" || isSwappedOperand ? C.srcSoft : C.hostSoft);
+      el("rect", { x: 0, y: y + 2, width: LW, height: rh - 4, rx: 5, fill: fill,
+        stroke: readKind === "chance" ? C.rule : "none", "stroke-dasharray": readKind === "chance" ? "4 3" : "" }, svg);
+    });
+
+    // row labels
+    rows.forEach(function (r) {
+      var y = rowY[r.k] + rh / 2 + 4.5;
+      var t = el("text", { x: 8, y: y, "font-size": r.mono ? 12 : 13, fill: r.dim ? C.mute : C.ink, "font-family": r.mono ? "DM Mono, ui-monospace, Menlo, monospace" : "" }, svg);
+      el("tspan", {}, t, r.t);
+      if (E.swapped === r.k) el("tspan", { dx: 6, fill: C.src, "font-size": 11.5, "font-family": "DM Sans, sans-serif", "font-weight": 600 }, t, "← 6 in pass 3");
+      if (r.tag) el("tspan", { dx: 8, "font-size": 10.5, fill: C.mute, "font-family": "DM Sans, sans-serif" }, t, r.tag);
+    });
+
+    // cells
+    function isSwapped(rk, sk) { return (E.cells || []).some(function (c) { return c[0] === rk && c[1] === sk; }); }
+    rows.forEach(function (r) {
+      var y = rowY[r.k];
+      stages.forEach(function (s) {
+        var cx = s.x, cy = y + 3, w = s.w, h = rh - 6;
+        if (s.msg) {
+          var swapped = E.msg === s.k && s.on, zeroed = E.zero === s.k;
+          el("rect", { x: cx, y: cy, width: w, height: h, rx: 3, fill: !s.on ? "#faf9f6" : swapped ? C.src : zeroed ? "#fff" : C.soft,
+            stroke: zeroed ? C.rule : "none", "stroke-dasharray": zeroed ? "3 2" : "" }, svg);
+          if (s.on) el("text", { x: cx + w / 2, y: cy + h / 2 + 4, "text-anchor": "middle", "font-size": zeroed ? 11 : 11, fill: swapped ? "#fff" : zeroed ? C.mute : "#b9b7ae" }, svg, zeroed ? "0" : "→");
+        } else {
+          var sw = isSwapped(r.k, s.k);
+          var g = el("g", {}, svg);
+          el("rect", { x: cx, y: cy, width: w, height: h, rx: 3, fill: s.on ? s.c : "#f1f0ec", "fill-opacity": s.on ? 0.17 : 1 }, g);
+          if (sw) {
+            // layers 12-17 of a pass = right half of the cell
+            var half = (E.s || "").indexOf("12–17") >= 0;
+            el("rect", { x: half ? cx + w / 2 : cx, y: cy, width: half ? w / 2 : w, height: h, rx: 3, fill: C.src }, g);
+          }
+        }
+      });
+    });
+
+    // pointer route (in-context): question's messages into pass 3 -> answer position in pass 3
+    if (state.task === "ctx" && E.route && passes >= 3 && !E.zero) {
+      var col = E.route === "src" ? C.src : C.host, mk = E.route === "src" ? "url(#aS)" : "url(#aH)";
+      var mx = S.m23.x + S.m23.w / 2, y1 = rowY.q + rh / 2, y2 = rowY.ans + rh / 2, px = S.p3.x + 10;
+      var dPath = "M" + mx + "," + (y1 + 6) + " C" + (mx) + "," + (y2 - 10) + " " + (px - 14) + "," + y2 + " " + (px - 2) + "," + y2;
+      el("path", { d: dPath, fill: "none", stroke: "#fff", "stroke-width": 5.5 }, svg);
+      el("path", { d: dPath, fill: "none", stroke: col, "stroke-width": 2, "marker-end": mk }, svg);
+      el("circle", { cx: mx, cy: y1, r: 5, fill: col, stroke: "#fff", "stroke-width": 2 }, svg);
+      el("text", { x: S.p3.x + S.p3.w / 2, y: y1 + rh / 2 + 4, "text-anchor": "middle", "font-size": 10.5, fill: col, "font-weight": 600 }, svg, "pointer");
+    }
+
+    // read bracket in the gutter: answer row -> read rows
+    if ((E.read || []).length && E.ans[1] !== "chance") {
+      E.read.forEach(function (k) {
+        var col = (readKind === "src" || E.swapped === k) ? C.src : C.host, mk = col === C.src ? "url(#aS)" : "url(#aH)";
+        var ya = rowY.ans + rh / 2, yr = rowY[k] + rh / 2, gx = LW + 9;
+        el("path", { d: "M" + (LW + GUT) + "," + ya + " L" + gx + "," + ya + " L" + gx + "," + yr + " L" + (LW + 1) + "," + yr,
+          fill: "none", stroke: col, "stroke-width": 1.6, "marker-end": mk, opacity: 0.9 }, svg);
+      });
+    }
+
+    // answer box
+    var ya2 = rowY.ans + 2, kind = E.ans[1];
+    var bc = kind === "host" ? C.host : kind === "chance" ? C.mute : C.src;
+    el("rect", { x: outX, y: ya2 - 4, width: 60, height: rh + 4, rx: 6, fill: "#fff", stroke: bc, "stroke-width": 1.6 }, svg);
+    el("text", { x: outX + 30, y: ya2 + rh / 2 + 4, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: bc }, svg, E.ans[0]);
+    var sub = kind === "host" ? "host's" : kind === "other" ? "other chain" : kind === "src" ? "source's" : kind === "mixed" ? "mixed" : "guess";
+    el("text", { x: outX + 30, y: ya2 + rh + 13, "text-anchor": "middle", "font-size": 10, fill: bc }, svg, sub);
+
+    // restart bracket
+    var yb = top + n * rh + 6, pc = S.pre.x + S.pre.w / 2;
+    var ends = ["p1", "p2", "p3"].filter(function (k) { return S[k].on; }).map(function (k) { return S[k].x + S[k].w / 2; });
+    var last = ends[ends.length - 1];
+    el("path", { d: "M" + pc + "," + yb + " L" + pc + "," + (yb + 10) + " L" + last + "," + (yb + 10), fill: "none", stroke: C.mute, "stroke-width": 1.2 }, svg);
+    ends.forEach(function (ex) { el("path", { d: "M" + ex + "," + (yb + 10) + " L" + ex + "," + (yb + 1), fill: "none", stroke: C.mute, "stroke-width": 1.2, "marker-end": "url(#aM)" }, svg); });
+    el("text", { x: (pc + last) / 2, y: yb + 25, "text-anchor": "middle", "font-size": 11, fill: C.mute }, svg, "every pass restarts from the prelude's output");
+  }
+
+  function drawOut(T, E) {
+    var o = document.getElementById("out"), h = "";
+    h += '<div><div class="h">One example run: next token</div>';
+    if (E.ex) {
+      E.ex.forEach(function (t, i) {
+        var col = t[0] === T.hostAns ? C.host : (i === 0 ? C.src : C.mute);
+        h += '<div class="tok"><span class="t">' + esc(t[0]) + '</span><span class="bar"><i style="width:' + (t[1] * 100).toFixed(1) + "%;background:" + col + '"></i></span><span class="v">' + t[1].toFixed(3) + "</span></div>";
+      });
+    } else {
+      h += '<div class="noex">No single example was saved for this condition; the number on the right is over the test pairs.</div>';
+    }
+    h += "</div>";
+    h += '<div class="stat"><div class="h">Over the test pairs</div><div class="big">' + esc(E.big) + '</div><div class="unit">' + esc(E.unit) + "</div>" +
+         (E.detail ? '<div class="detail">' + esc(E.detail) + "</div>" : "") + "</div>";
+    o.innerHTML = h + '<div class="says" style="grid-column:1/-1">' + esc(E.says) + "</div>";
+  }
+
+  document.querySelectorAll("#taskSeg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.task = b.getAttribute("data-task");
+      document.querySelectorAll("#taskSeg button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      if (!TASKS[state.task].exps.some(function (e) { return e.id === state.exp; })) state.exp = "none";
+      buildExpButtons(); render();
+    });
+  });
+  buildExpButtons(); render();
+
+  /* ------------------------------------------------------------------ section 2 */
+  // Paper tab:msgpos (a): [people, objects], each [pointer share, control flips]
+  var MP = {
+    all:      { p3: [[1.00, 0.00], [0.97, 0.04]], p2: [[0.96, 0.00], [0.61, 0.01]], l: "all positions" },
+    question: { p3: [[0.96, 0.02], [0.82, 0.13]], p2: [[0.57, 0.03], [0.25, 0.07]], l: "the question's tokens" },
+    name:     { p3: [[0.00, 0.00], [0.57, 0.07]], p2: [[0.34, 0.02], [0.21, 0.07]], l: "the asked name only" },
+    notq:     { p3: [[0.01, 0.01], [0.11, 0.14]], p2: [[0.00, 0.02], [0.05, 0.02]], l: "everything but the question" },
+    facts:    { p3: [[0.01, 0.01], [0.10, 0.11]], p2: [[0.00, 0.01], [0.05, 0.02]], l: "the four facts" },
+    hdr:      { p3: [[0.00, 0.00], [0.03, 0.04]], p2: [[0.00, 0.00], [0.03, 0.04]], l: "the chat header" },
+    tail:     { p3: [[0.00, 0.00], [0.02, 0.04]], p2: [[0.00, 0.00], [0.03, 0.05]], l: "the tail after the question" },
+    ans:      { p3: [[0.00, 0.00], [0.04, 0.04]], p2: [[0.00, 0.00], [0.03, 0.05]], l: "the answer position" },
+    cpos:     { p3: [[0.00, 0.00], [0.03, 0.05]], p2: [[0.00, 0.00], [0.03, 0.03]], l: "the position the challenge reads" }
+  };
+  var mp = { g: "question", p: "p3" };
+  function hbar(label, v, ctl, color) {
+    return '<div class="hbar"><span>' + label + '</span><span class="track"><i style="width:' + (v * 100) + "%;background:" + color + '"></i>' +
+      (ctl !== null ? '<s style="left:calc(' + (ctl * 100) + '% - 1px)"></s>' : "") + '</span><span class="num"><b>' + f2(v) + "</b>" +
+      (ctl !== null ? " · control " + f2(ctl) : "") + "</span></div>";
+  }
+  function renderMP() {
+    var d = MP[mp.g], v = d[mp.p];
+    document.querySelectorAll("#chips button").forEach(function (b) {
+      var g = b.getAttribute("data-g");
+      var on = mp.g === g || mp.g === "all" || (mp.g === "notq" && g !== "question" && g !== "name") || (mp.g === "question" && g === "name");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("button[data-g='all'],button[data-g='notq']").forEach(function (b) {
+      if (b.closest(".seg")) b.setAttribute("aria-pressed", b.getAttribute("data-g") === mp.g ? "true" : "false");
+    });
+    document.getElementById("mpBars").innerHTML = hbar("People", v[0][0], v[0][1], C.host) + hbar("Objects", v[1][0], v[1][1], C.purple);
+    var s = "Messages into pass " + (mp.p === "p3" ? "3" : "2") + " swapped at " + d.l + ". ";
+    if (mp.g === "question") s += mp.p === "p3" ? "Ten tokens out of the prompt carry nearly all of the effect of swapping every position (1.00 and 0.97)." : "Into pass 2 the question carries part of it, more weakly than into pass 3.";
+    else if (mp.g === "name") s += "The name alone is not enough for people; the pointer is spread over the question's tokens.";
+    else if (mp.g === "all") s += "The full message swap: the reference for every other choice.";
+    else if (v[0][0] < 0.05 && v[1][0] < 0.15) s += "Almost nothing moves.";
+    document.getElementById("mpSays").textContent = s;
+  }
+  document.querySelectorAll("#chips button, button[data-g='all'], button[data-g='notq']").forEach(function (b) {
+    b.addEventListener("click", function () { mp.g = b.getAttribute("data-g"); renderMP(); });
+  });
+  document.querySelectorAll("#mpPass button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      mp.p = b.getAttribute("data-p");
+      document.querySelectorAll("#mpPass button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      renderMP();
+    });
+  });
+  renderMP();
+
+  /* ------------------------------------------------------------------ section 3 */
+  // Paper tab:msgpos (b): [people, objects], each [pointer share, control flips]
+  var KD = {
+    1:  { whole: [[1.00, 0.00], [0.95, 0.05]], random: [[0.00, 0.00], [0.03, 0.04]], learned: [[0.68, 0.00], [0.58, 0.04]],
+          allbut: [[0.23, 0.00], [0.22, 0.05]], other: [[0.03, 0.00], [0.08, 0.04]] },
+    16: { whole: [[1.00, 0.00], [0.95, 0.05]], random: [[0.00, 0.00], [0.03, 0.04]], learned: [[1.00, 0.00], [1.00, 0.03]],
+          allbut: [[0.00, 0.00], [0.01, 0.13]], other: [[0.28, 0.00], [0.25, 0.03]] }
+  };
+  var KS = {
+    learned: { 1: "One direction moves most pairs on its own.", 16: "Sixteen directions alone move every pair." },
+    allbut: { 1: "Without that one direction, the rest of the message still moves about a fifth of pairs.", 16: "Swap all 9,200 other dimensions and nothing moves: the model's own swap needs these 16." },
+    random: { 1: "A random direction does nothing.", 16: "A random 16-d subspace does nothing." },
+    other: { 1: "The other family's direction barely works here: related (cosine 0.58) but not the same.", 16: "The other family's subspace transfers only partly." },
+    whole: { 1: "The reference: the whole message at the same positions.", 16: "The reference: the whole message at the same positions." }
+  };
+  var kst = { k: 16, m: "learned" };
+  var cv = document.getElementById("msgGrid");
+  function drawGrid() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 3), N = 96, cell = 3, size = N * cell;
+    cv.width = size * dpr; cv.height = size * dpr; var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+    var hl = kst.m === "learned" || kst.m === "allbut" || kst.m === "other";
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var band = Math.floor(r / 24);
+      var inBlock = r >= 40 && r < 40 + (kst.k === 16 ? 4 : 1) && c >= 46 && c < 46 + (kst.k === 16 ? 4 : 1);
+      var swapped;
+      if (kst.m === "whole") swapped = true;
+      else if (kst.m === "allbut") swapped = !inBlock;
+      else if (kst.m === "random") swapped = false;
+      else swapped = inBlock;
+      ctx.fillStyle = swapped ? (inBlock && hl ? "#c2571a" : "#f0b48f") : (band % 2 ? "#dedbd2" : "#ebe9e2");
+      ctx.fillRect(c * cell, r * cell, cell - 0.6, cell - 0.6);
+    }
+    if (kst.m === "random") { ctx.strokeStyle = "#8b8a84"; ctx.lineWidth = 1; ctx.setLineDash([2, 2]); var b = kst.k === 16 ? 4 : 1; ctx.strokeRect(70 * cell - 2, 12 * cell - 2, b * cell + 4, b * cell + 4); }
+    if (hl) { ctx.strokeStyle = "#1d1d1b"; ctx.lineWidth = 1.2; ctx.setLineDash([]); var b2 = kst.k === 16 ? 4 : 1; ctx.strokeRect(46 * cell - 2.5, 40 * cell - 2.5, b2 * cell + 5, b2 * cell + 5); }
+    ctx.fillStyle = "#8b8a84"; ctx.font = "10px DM Sans, sans-serif";
+    ["query", "key", "value", "MLP"].forEach(function (t, i) { ctx.fillText(t, 3, i * 24 * cell + 11); });
+    var cap = { learned: "Orange: what is swapped from the source.", allbut: "Orange: everything swapped except the learned part.", random: "Nothing selective is swapped (dashed: a random subspace of the same size).", other: "The swapped part is the other family's learned subspace.", whole: "The whole message is swapped." }[kst.m];
+    document.getElementById("gridCap").textContent = "One position's message: 4 × 2,304 = 9,216 numbers. " + cap;
+  }
+  function renderK() {
+    var v = KD[kst.k][kst.m];
+    document.getElementById("kBars").innerHTML = '<div class="ctl-label">Share of pairs moved to the other chain</div>' +
+      hbar("People", v[0][0], v[0][1], C.host) + hbar("Objects", v[1][0], v[1][1], C.purple);
+    document.getElementById("kSays").textContent = KS[kst.m][kst.k];
+    drawGrid();
+  }
+  function wireSeg(id, attr, fn) {
+    document.querySelectorAll("#" + id + " button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.querySelectorAll("#" + id + " button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        fn(b.getAttribute(attr));
+      });
+    });
+  }
+  wireSeg("kSeg", "data-k", function (v) { kst.k = +v; renderK(); });
+  wireSeg("modeSeg", "data-m", function (v) { kst.m = v; renderK(); });
+  renderK();
+
+  /* ------------------------------------------------------------------ section 4 */
+  // work/ctxhop/h3_msgdas.json, "mix": share of pointer pairs on the other chain (and control flips)
+  var MIX = {"alpha":[-0.5,-0.4,-0.3,-0.2,-0.1,0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5],"person_full":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.29,0.77,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"person_full_ctl":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"person_proj":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.11,0.25,0.44,0.58,0.68,0.76,0.81,0.83,0.86,0.89],"object_full":[0.05,0.05,0.05,0.04,0.04,0.03,0.03,0.04,0.07,0.09,0.17,0.57,0.87,0.94,0.95,0.95,0.95,0.94,0.94,0.95,0.95],"object_full_ctl":[0.03,0.03,0.02,0.03,0.03,0.04,0.04,0.05,0.05,0.05,0.03,0.03,0.03,0.03,0.04,0.05,0.04,0.03,0.04,0.05,0.06],"object_proj":[0.02,0.03,0.04,0.03,0.03,0.03,0.03,0.02,0.03,0.06,0.11,0.2,0.35,0.47,0.55,0.58,0.64,0.69,0.73,0.75,0.76],"object_proj_ctl":[0.05,0.04,0.03,0.04,0.04,0.04,0.03,0.04,0.03,0.05,0.05,0.05,0.05,0.04,0.05,0.04,0.04,0.03,0.04,0.05,0.04]};
+  var mixSvg = document.getElementById("mix");
+  var mL = 52, mR = 14, mT = 14, mB = 44, mW = 680, mH = 270;
+  function sx(a) { return mL + (a + 0.5) / 2 * (mW - mL - mR); }
+  function sy(v) { return mT + (1 - v) * (mH - mT - mB); }
+  var cursor, dots = {};
+  (function drawMixStatic() {
+    el("rect", { x: sx(0.4), y: mT, width: sx(0.7) - sx(0.4), height: mH - mT - mB, fill: C.soft }, mixSvg);
+    el("text", { x: (sx(0.4) + sx(0.7)) / 2, y: mT + 14, "text-anchor": "middle", "font-size": 11, fill: C.mute }, mixSvg, "switch");
+    [0, 0.5, 1].forEach(function (v) {
+      el("line", { x1: mL, x2: mW - mR, y1: sy(v), y2: sy(v), stroke: C.grid }, mixSvg);
+      el("text", { x: mL - 8, y: sy(v) + 4, "text-anchor": "end", "font-size": 11, fill: C.mute }, mixSvg, v.toFixed(1));
+    });
+    [[-0.5, "−0.5"], [0, "0: host's messages"], [0.5, "0.5"], [1, "1: source's messages"], [1.5, "1.5"]].forEach(function (t) {
+      el("line", { x1: sx(t[0]), x2: sx(t[0]), y1: mH - mB, y2: mH - mB + 4, stroke: C.mute }, mixSvg);
+      el("text", { x: sx(t[0]), y: mH - mB + 17, "text-anchor": t[0] === -0.5 ? "start" : t[0] === 1.5 ? "end" : "middle", "font-size": 11, fill: C.ink2 }, mixSvg, t[1]);
+    });
+    el("text", { x: (mL + mW - mR) / 2, y: mH - 6, "text-anchor": "middle", "font-size": 11.5, fill: C.ink2 }, mixSvg, "α, how far the messages are moved toward the source's");
+    el("text", { x: 12, y: (mT + mH - mB) / 2, "text-anchor": "middle", "font-size": 11.5, fill: C.ink2, transform: "rotate(-90 12 " + (mT + mH - mB) / 2 + ")" }, mixSvg, "moved to the other chain");
+    function line(key, color, dash, width) {
+      var d = MIX.alpha.map(function (a, i) { return (i ? "L" : "M") + sx(a).toFixed(1) + "," + sy(MIX[key][i]).toFixed(1); }).join(" ");
+      el("path", { d: d, fill: "none", stroke: color, "stroke-width": width || 2.2, "stroke-dasharray": dash || "", "stroke-linejoin": "round" }, mixSvg);
+    }
+    line("object_full_ctl", C.mute, "", 1.2); line("object_proj_ctl", C.mute, "2 2", 1.2);
+    line("person_proj", C.host, "6 4"); line("object_proj", C.purple, "6 4");
+    line("person_full", C.host); line("object_full", C.purple);
+    cursor = el("line", { y1: mT, y2: mH - mB, stroke: C.ink, "stroke-width": 1.2 }, mixSvg);
+    [["person_full", C.host], ["object_full", C.purple], ["person_proj", C.host], ["object_proj", C.purple]].forEach(function (k) {
+      dots[k[0]] = el("circle", { r: 4.5, fill: k[0].indexOf("proj") > 0 ? "#fff" : k[1], stroke: k[1], "stroke-width": 2 }, mixSvg);
+    });
+  })();
+  var alphaIn = document.getElementById("alpha");
+  function renderMix() {
+    var a = Math.round(parseFloat(alphaIn.value) * 10) / 10, i = Math.round((a + 0.5) * 10);
+    document.getElementById("alphaV").textContent = a.toFixed(1);
+    cursor.setAttribute("x1", sx(a)); cursor.setAttribute("x2", sx(a));
+    for (var k in dots) { dots[k].setAttribute("cx", sx(a)); dots[k].setAttribute("cy", sy(MIX[k][i])); }
+    var note = a <= 0.3 ? "The host's answer holds." : a < 0.75 ? "Inside the switch: the whole message flips the answer between 0.4 and 0.7." : a <= 1.0 ? "Past the switch, the whole message has flipped; the single direction is still climbing." : "Beyond the source's own messages: the single direction keeps rising.";
+    document.getElementById("readout").innerHTML = "Whole message: <b>" + f2(MIX.person_full[i]) + "</b> of people pairs, <b>" + f2(MIX.object_full[i]) +
+      "</b> of object pairs. One learned direction only: <b>" + f2(MIX.person_proj[i]) + "</b> and <b>" + f2(MIX.object_proj[i]) + "</b>. " + note;
+  }
+  alphaIn.addEventListener("input", renderMix); renderMix();
+
+  /* ------------------------------------------------------------------ section 5 */
+  // work/ctxhop/hprime_examples.json (visit 34): real top tokens at the read position.
+  var LENS = [
+    { b: "Sidney Crosby → hockey", prompt: "What sport does the athlete Sidney Crosby play? Answer in one word.", target: ["hockey"],
+      none: ["<|content_thinking|>", "<|content_text|>", "dium", "빮", "䓝", ":"],
+      edit: ["hockey", "Hockey", "soccer", "football", " ", "lacrosse", "ice", "goal"],
+      from: "the arithmetic question (its concept: 10)", donor: ["10"],
+      swap: ["hockey", "Hockey", "soccer", "football", "lacrosse", "ice", "Soccer", "tennis"], nh: 126.4, ne: 599.6 },
+    { b: "(6 + 4) × 9 → the sum, 10", prompt: "Evaluate (6 + 4) * 9. Give only the final number.", target: ["10"],
+      none: ["<|content_thinking|>", "<|content_text|>", "dium", "<|content_invoke_tool_json|>", "幏", "em"],
+      edit: ["10", "100", "102", " ", "16", "40", "20", "18"],
+      from: "the two-hop question (its concept: Henry)", donor: ["henry"],
+      swap: ["10", "100", "40", "102", "42", " ", "20", "18"], nh: 125.9, ne: 767.0 },
+    { b: "Grace's mentor → Henry", prompt: "Karen's mentor is Jack. Jack lives in Lima. Grace's mentor is Henry. Henry lives in Tokyo. In which city does Grace's mentor live? Answer in one word.", target: ["henry"], related: ["tokyo"],
+      none: ["<|content_thinking|>", "嫇", "em", "<|content_text|>", "expr", "user"],
+      edit: ["Henry", "Tokyo", "tokyo", "henry", " Henry", " Tokyo", "Jack", "Japan"],
+      from: "the Sidney Crosby question (its concept: hockey)", donor: ["hockey"],
+      swap: ["Tokyo", "Henry", " Tokyo", "tokyo", "Japan", "London", " Henry", "Tokio"], nh: 115.0, ne: 512.0 }
+  ];
+  var lensSeg = document.getElementById("lensSeg"), li = 0;
+  LENS.forEach(function (L, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = L.b; b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.addEventListener("click", function () { li = i; lensSeg.querySelectorAll("button").forEach(function (x, j) { x.setAttribute("aria-pressed", j === i ? "true" : "false"); }); renderLens(); });
+    lensSeg.appendChild(b);
+  });
+  function toks(list, L) {
+    return '<div class="toks">' + list.map(function (t) {
+      var k = t.trim().toLowerCase(), cls = L.target.indexOf(k) >= 0 ? "hit" : (L.related || []).indexOf(k) >= 0 ? "hit2" : "";
+      return '<span class="' + cls + '">' + esc(t === " " ? "␣" : t) + "</span>";
+    }).join("") + "</div>";
+  }
+  function renderLens() {
+    var L = LENS[li];
+    document.getElementById("lensPrompt").innerHTML = "<b>Host question:</b> " + esc(L.prompt);
+    var donorSeen = L.swap.some(function (t) { return L.donor.indexOf(t.trim().toLowerCase()) >= 0; });
+    document.getElementById("lensRows").innerHTML =
+      '<div class="lensrow"><div class="lab2"><b>No lens</b>the model\'s own next token here</div>' + toks(L.none, L) + "</div>" +
+      '<div class="lensrow"><div class="lab2"><b>Lens on the host\'s state</b>edit, then later layers run</div>' + toks(L.edit, L) + "</div>" +
+      '<div class="lensrow"><div class="lab2"><b style="color:var(--warm)">Lens on a swapped-in state</b>state taken from ' + esc(L.from) + "</div>" + toks(L.swap, L) +
+      '<div style="grid-column:2;font:13px/1.4 var(--sans);color:var(--ink2)">' + (donorSeen ? "The swapped-in question's concept appears." : "The swapped-in question's concept is nowhere; the lens still names the host's.") + "</div></div>";
+    var mx = Math.max(L.ne, 1);
+    document.getElementById("sizeBars").innerHTML =
+      '<div class="r"><span>state |h| ' + L.nh.toFixed(0) + '</span><div style="width:' + (L.nh / mx * 100) + '%;background:var(--grid);border:1px solid var(--rule)"></div></div>' +
+      '<div class="r"><span>edit ' + L.ne.toFixed(0) + " (" + (L.ne / L.nh).toFixed(1) + '×)</span><div style="width:100%;background:var(--warm)"></div></div>';
+  }
+  renderLens();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  // work/swapscan/results.json, garipov_depth (600 questions)
+  var V = [12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47];
+  var OWN = [0.87,0.882,0.867,0.87,0.882,0.878,0.872,0.875,0.867,0.882,0.867,0.875,0.888,0.877,0.872,0.88,0.868,0.887,0.875,0.88,0.872,0.877,0.868,0.87,0.868,0.873,0.878,0.872,0.852,0.867,0.86,0.822,0.732,0.653,0.64,0.525];
+  var HOST = [0.85,0.872,0.848,0.865,0.855,0.853,0.843,0.865,0.856,0.868,0.86,0.858,0.865,0.86,0.861,0.868,0.851,0.865,0.855,0.87,0.865,0.87,0.848,0.86,0.851,0.872,0.858,0.851,0.812,0.802,0.814,0.721,0.519,0.363,0.343,0.248];
+  var DON = [0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.007,0.007,0.005,0.005,0.005,0.005,0.005,0.005,0.007,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.005,0.007,0.01,0.008,0.01,0.034,0.166,0.228,0.247,0.228];
+  var NS = "http://www.w3.org/2000/svg", svg = document.getElementById("depth");
+  function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; svg.appendChild(e); return e; }
+  var L = 48, R = 14, T = 26, B = 44, W = 680, H = 260;
+  function sx(v) { return L + (v - 11.5) / 36 * (W - L - R); }
+  function sy(y) { return T + (1 - y) * (H - T - B); }
+  [[11.5, 17.5, "pass 1", "#b771cf"], [17.5, 29.5, "pass 2", "#7890e6"], [29.5, 41.5, "pass 3", "#38affd"], [41.5, 47.5, "coda", "#5f5e58"]].forEach(function (b) {
+    el("rect", { x: sx(b[0]), y: T, width: sx(b[1]) - sx(b[0]), height: H - T - B, fill: b[3], "fill-opacity": 0.08 });
+    el("text", { x: (sx(b[0]) + sx(b[1])) / 2, y: T - 8, "text-anchor": "middle", "font-size": 11.5, "font-weight": 600, fill: b[3] }, b[2]);
+  });
+  [0, 0.5, 1].forEach(function (y) {
+    el("line", { x1: L, x2: W - R, y1: sy(y), y2: sy(y), stroke: "#e6e5df" });
+    el("text", { x: L - 8, y: sy(y) + 4, "text-anchor": "end", "font-size": 11, fill: "#8b8a84" }, y.toFixed(1));
+  });
+  [12, 18, 24, 30, 36, 42, 47].forEach(function (v) {
+    el("text", { x: sx(v), y: H - B + 16, "text-anchor": "middle", "font-size": 11, fill: "#55544f" }, v);
+  });
+  el("text", { x: (L + W - R) / 2, y: H - 8, "text-anchor": "middle", "font-size": 11.5, fill: "#55544f" }, "visit where the lens edits the state");
+  function line(a, c, w) { el("path", { d: V.map(function (v, i) { return (i ? "L" : "M") + sx(v).toFixed(1) + "," + sy(a[i]).toFixed(1); }).join(" "), fill: "none", stroke: c, "stroke-width": w, "stroke-linejoin": "round" }); }
+  line(OWN, "#8b8a84", 1.6); line(HOST, "#2563a8", 2.2); line(DON, "#c2571a", 2.6);
+  var cur = el("line", { y1: T, y2: H - B, stroke: "#1d1d1b", "stroke-width": 1.2 });
+  var dots = [[OWN, "#8b8a84"], [HOST, "#2563a8"], [DON, "#c2571a"]].map(function (d) { return [d[0], el("circle", { r: 4.5, fill: d[1], stroke: "#fff", "stroke-width": 1.5 })]; });
+  var input = document.getElementById("dv");
+  function where(v) { return v < 18 ? "pass 1, layer " + v : v < 30 ? "pass 2, layer " + (v - 12) : v < 42 ? "pass 3, layer " + (v - 24) : "coda, layer " + (v - 24); }
+  function render() {
+    var v = +input.value, i = v - 12, left = 48 - v;
+    document.getElementById("dvV").textContent = v + " (" + where(v) + ")";
+    cur.setAttribute("x1", sx(v)); cur.setAttribute("x2", sx(v));
+    dots.forEach(function (d) { d[1].setAttribute("cx", sx(v)); d[1].setAttribute("cy", sy(d[0][i])); });
+    var note = left >= 6 ? "The later layers recompute the answer from the prompt: the swapped-in state is ignored." : left === 5 ? "The swap starts to show." : "Too few layers remain to recompute: the lens now partly reads the state, and names the concept less often.";
+    document.getElementById("dvRead").innerHTML = "<b>" + left + "</b> layer" + (left === 1 ? "" : "s") + " still run after the edit. Own state: names its concept in <b>" + OWN[i].toFixed(2) +
+      "</b>. After a swap: the host's concept <b>" + HOST[i].toFixed(2) + "</b>, the swapped-in question's <b>" + DON[i].toFixed(3) + "</b>. " + note;
+  }
+  input.addEventListener("input", render); render();
+})();
+</script>
+
+</div>
+{% endraw %}
